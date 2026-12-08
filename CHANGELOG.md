@@ -6,6 +6,13 @@ The project follows semantic versioning once public releases begin. Prerelease
 versions may change while the Public API contract is still in release-candidate
 state.
 
+## Unreleased
+
+- `PublicRunResponse` gains `limitations`: a tuple of `PublicRunLimitation` (`limitation_ref`, `summary`) stating what
+  the Run did not check or could not cover, in the Engine's order. Always present; `()` when nothing was left out or
+  the Backend predates the field. The committed OpenAPI artifact and `docs/response-shapes.md` follow the Gateway
+  contract (which also adds `legal_notice`, ignored by the models).
+
 ## 1.2.4 (2026-11-21)
 
 - Fix: `McpClient` / `AsyncMcpClient` send `wait_seconds` explicitly on `run` and `get_run` (also each read inside

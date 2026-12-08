@@ -2131,6 +2131,30 @@
         "title": "PublicRunLearning",
         "type": "object"
       },
+      "PublicRunLimitation": {
+        "additionalProperties": false,
+        "description": "What the Run did not check or could not cover, as the Engine stated it (same text as the stored result's limitation).",
+        "properties": {
+          "limitation_ref": {
+            "maxLength": 256,
+            "pattern": "^limitation:[A-Za-z0-9_./:-]{1,244}$",
+            "title": "Limitation Ref",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "limitation_ref",
+          "summary"
+        ],
+        "title": "PublicRunLimitation",
+        "type": "object"
+      },
       "PublicRunListItem": {
         "additionalProperties": true,
         "properties": {
@@ -2332,6 +2356,16 @@
               }
             ],
             "default": null
+          },
+          "limitations": {
+            "default": [],
+            "description": "What was not checked or covered; always present, empty when nothing was left out.",
+            "items": {
+              "$ref": "#/components/schemas/PublicRunLimitation"
+            },
+            "maxItems": 64,
+            "title": "Limitations",
+            "type": "array"
           },
           "next_action": {
             "anyOf": [
@@ -2557,6 +2591,16 @@
               }
             ],
             "default": null
+          },
+          "limitations": {
+            "default": [],
+            "description": "What was not checked or covered; always present, empty when nothing was left out.",
+            "items": {
+              "$ref": "#/components/schemas/PublicRunLimitation"
+            },
+            "maxItems": 64,
+            "title": "Limitations",
+            "type": "array"
           },
           "next_action": {
             "anyOf": [

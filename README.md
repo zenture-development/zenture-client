@@ -182,6 +182,7 @@ with McpClient.connect() as client:
 | `findings` | Terminal Runs: per finding `ref`, `proven`, `problem`, and optionally `category` (eight values: `contradicted`, `unsupported`, `unverifiable`, `calculation`, `requirement`, `constraint`, `standard`, `source_inconsistent`), `location` (a string), `evidence` (`url` and `excerpt`, or an `excerpt` of untrusted file text) and `fix` |
 | `changes` | Revision Runs only: `resolved` (category and location), `open` and `new` (finding refs); `None` on every other Run |
 | `billing` | `status` is `pending`, `settled`, `released` or `unavailable`; the final Credits `amount` (decimal string, `unit="credits"`) when settled. Unavailable is not zero; a terminal Run with `pending` is final, its Credits follow on a re-read. Through MCP the hosted tool returns it only with `view="full"` |
+| `limitations` | Always present, `()` when nothing was left out (and against an older Backend): per entry `limitation_ref` and `summary`, what the Run did not check or could not cover, in the Engine's order |
 | `standards`, `learning` | Optional: the standards that shaped the verdict, and your Essenz as `learning.essence` |
 | `criteria`, `statements` | Only with `view="full"`: per-criterion results and per-statement assessments (offsets, never the text) |
 

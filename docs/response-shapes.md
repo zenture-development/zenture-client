@@ -396,6 +396,12 @@ Schema: `PublicRunResponse`
   "learning": {
     "essence": "example"
   },
+  "limitations": [
+    {
+      "limitation_ref": "example",
+      "summary": "example"
+    }
+  ],
   "next_action": "example",
   "reason": "example",
   "run_id": "example",
@@ -467,6 +473,12 @@ Schema: `PublicRunResponse`
   "learning": {
     "essence": "example"
   },
+  "limitations": [
+    {
+      "limitation_ref": "example",
+      "summary": "example"
+    }
+  ],
   "next_action": "example",
   "reason": "example",
   "run_id": "example",
@@ -620,6 +632,12 @@ Schema: `PublicRunResponse`
   "learning": {
     "essence": "example"
   },
+  "limitations": [
+    {
+      "limitation_ref": "example",
+      "summary": "example"
+    }
+  ],
   "next_action": "example",
   "reason": "example",
   "run_id": "example",
@@ -713,6 +731,12 @@ Schema: `PublicRunResponse`
   "learning": {
     "essence": "example"
   },
+  "limitations": [
+    {
+      "limitation_ref": "example",
+      "summary": "example"
+    }
+  ],
   "next_action": "example",
   "reason": "example",
   "run_id": "example",
@@ -884,6 +908,12 @@ Schema: `PublicRunOutcomeResponse`
   "learning": {
     "essence": "example"
   },
+  "limitations": [
+    {
+      "limitation_ref": "example",
+      "summary": "example"
+    }
+  ],
   "next_action": "example",
   "reason": "example",
   "run_id": "example",

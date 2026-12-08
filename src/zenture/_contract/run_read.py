@@ -84,6 +84,13 @@ class PublicRunLearning(RunResponseModel):
     essence: str = Field(min_length=1, max_length=600)
 
 
+class PublicRunLimitation(RunResponseModel):
+    """What the Run did not check or could not cover, as the Engine stated it."""
+
+    limitation_ref: str = Field(max_length=256, pattern=r"^limitation:[A-Za-z0-9_./:-]{1,244}$")
+    summary: str = Field(min_length=1, max_length=512)
+
+
 class PublicRunCriterion(RunResponseModel):
     ref: str = Field(max_length=300)
     status: Literal["satisfied", "not_satisfied", "uncertain", "unavailable"]
@@ -134,6 +141,7 @@ class PublicRunResponse(RunResponseModel):
     hint: str | None = Field(default=None, min_length=1, max_length=1000)
     findings: tuple[PublicRunFinding, ...] | None = Field(default=None, max_length=128)
     billing: PublicRunBilling | None = None
+    limitations: tuple[PublicRunLimitation, ...] = Field(default=(), max_length=64)
     standards: tuple[PublicRunStandard, ...] | None = Field(default=None, max_length=16)
     learning: PublicRunLearning | None = None
     eta_seconds: int | None = Field(default=None, ge=0, le=86_400)
@@ -151,7 +159,9 @@ class PublicRunResponse(RunResponseModel):
     def _acceptance_decision(cls, value: object) -> object:
         return PublicDecision(value) if isinstance(value, str) else value
 
-    @field_validator("findings", "standards", "criteria", "statements", mode="before")
+    @field_validator(
+        "findings", "limitations", "standards", "criteria", "statements", mode="before"
+    )
     @classmethod
     def _collections(cls, value: object) -> object:
         return coerce_tuple(value)
