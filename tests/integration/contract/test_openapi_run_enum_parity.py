@@ -7,20 +7,19 @@ from pathlib import Path
 from typing import Any, cast, get_args
 
 import pytest
+from _retired_in_model import RETIRED_IN_MODEL, assert_still_in_artifact
 
 from zenture._contract.models import PublicRunEvent
 from zenture._contract.run_read import (
     PublicDecision,
     PublicRunBilling,
     PublicRunChanges,
-    PublicRunCriterion,
     PublicRunEvidence,
     PublicRunFinding,
     PublicRunLearning,
     PublicRunResolvedFinding,
     PublicRunResponse,
     PublicRunStandard,
-    PublicRunStatement,
     RunStatus,
 )
 from zenture._resources._run_wait import (
@@ -40,8 +39,6 @@ RUN_READ_MODELS: dict[str, Any] = {
     "PublicRunBilling": PublicRunBilling,
     "PublicRunStandard": PublicRunStandard,
     "PublicRunLearning": PublicRunLearning,
-    "PublicRunCriterion": PublicRunCriterion,
-    "PublicRunStatement": PublicRunStatement,
     "PublicRunChanges": PublicRunChanges,
     "PublicRunResolvedFinding": PublicRunResolvedFinding,
 }
@@ -87,9 +84,10 @@ def _model_enums(annotation: Any) -> set[Any]:
 
 @pytest.mark.parametrize("name", sorted(RUN_READ_MODELS))
 def test_run_read_model_fields_and_required_equal_the_openapi_schema(name: str) -> None:
+    assert_still_in_artifact(_schemas())
     schema = _schemas()[name]
     model = RUN_READ_MODELS[name]
-    assert set(model.model_fields) == set(schema["properties"])
+    assert set(model.model_fields) == set(schema["properties"]) - RETIRED_IN_MODEL.get(name, set())
     required = {field for field, info in model.model_fields.items() if info.is_required()}
     assert required == set(schema.get("required", []))
 

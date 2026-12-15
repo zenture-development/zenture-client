@@ -38,7 +38,6 @@ from zenture._contract.models import (
 from zenture._contract.run_read import (
     PublicRunBilling,
     PublicRunChanges,
-    PublicRunCriterion,
     PublicRunEvidence,
     PublicRunFinding,
     PublicRunLearning,
@@ -46,9 +45,9 @@ from zenture._contract.run_read import (
     PublicRunResolvedFinding,
     PublicRunResponse,
     PublicRunStandard,
-    PublicRunStatement,
     RunStatus,
 )
+from zenture._contract.run_steps import PublicRunProgress
 from zenture._contract.standards import (
     AgentStandard,
     AgentStandards,
@@ -81,7 +80,6 @@ __all__ = (
     "PublicOperationResult",
     "PublicRunBilling",
     "PublicRunChanges",
-    "PublicRunCriterion",
     "PublicRunEvent",
     "PublicRunEvidence",
     "PublicRunFinding",
@@ -89,10 +87,10 @@ __all__ = (
     "PublicRunLearning",
     "PublicRunLimitation",
     "PublicRunListItem",
+    "PublicRunProgress",
     "PublicRunResolvedFinding",
     "PublicRunResponse",
     "PublicRunStandard",
-    "PublicRunStatement",
     "PublicRunStreamError",
     "PublicRunStreamMessage",
     "PublicUsageResponse",

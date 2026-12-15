@@ -6,7 +6,6 @@ import re
 from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Self, cast
-from uuid import UUID
 
 from pydantic import (
     AwareDatetime,
@@ -23,6 +22,13 @@ from zenture._contract.run_references import (
     RUN_CURSOR_PATTERN,
     validate_run_cursor,
     validate_terminal_refs,
+)
+from zenture._contract.run_steps import (
+    BILLING_SETTLED_MESSAGE_KEY,
+    PublicRunProgress,
+    RunStepLayer,
+    event_label,
+    step_layer,
 )
 from zenture._request_validation import SafeRunRequestModel as _RunRequestModel
 from zenture.models import SDKBaseModel
@@ -159,35 +165,6 @@ class PublicAmountBilled(SDKBaseModel):
 
     amount: str = Field(pattern=r"^[0-9]+\.[0-9]{2}$")
     unit: Literal["credits"] = "credits"
-
-
-class AvailableCreditAmount(_RunResponseModel):
-    status: Literal["available"]
-    amount: str = Field(pattern=r"^(0|[1-9][0-9]{0,11})\.[0-9]{2}$")
-    unit: Literal["credits"]
-
-
-class UnavailableCreditAmount(_RunResponseModel):
-    status: Literal["unavailable"]
-    reason_code: Literal[
-        "invalid_scale",
-        "missing_scale",
-        "unsupported_scale",
-        "legacy_unbound_scale",
-        "billing_summary_unavailable",
-    ]
-
-
-CreditAmountProjectionV1 = Annotated[
-    AvailableCreditAmount | UnavailableCreditAmount,
-    Field(discriminator="status"),
-]
-
-
-class PrepareCreditsProjectionV1(_RunResponseModel):
-    schema_version: Literal["run.prepare_credits_projection.v1"]
-    estimated_credits: CreditAmountProjectionV1
-    maximum_credits: CreditAmountProjectionV1
 
 
 class PublicOperationResult(SDKBaseModel):
@@ -621,26 +598,8 @@ class PrepareKnowledgeRunRequest(_RunRequestModel):
         return RunProfile(value) if isinstance(value, str) else value
 
 
-class CreateRunRequest(_RunRequestModel):
-    proposal_id: UUID
-    proposal_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
-    predecessor_run_id: str | None = Field(
-        default=None,
-        pattern=r"^run_[A-Za-z0-9_-]{3,128}$",
-        max_length=132,
-        description="Optional public reference of one of your finished Runs that this Run follows.",
-    )
-
-    @field_validator("proposal_id", mode="before")
-    @classmethod
-    def _proposal_id(cls, value: object) -> object:
-        if isinstance(value, UUID):
-            return value
-        return UUID(str(value))
-
-
 class AcceptRunRequest(PrepareKnowledgeRunRequest):
-    """One-call form of the Run request: Prepare fields plus an optional predecessor."""
+    """The start request: Run fields plus an optional predecessor."""
 
     predecessor_run_id: str | None = Field(
         default=None,
@@ -678,50 +637,6 @@ class RecordRunOutcomeRequest(_RunRequestModel):
     def _safe_outcome_validation(cls, value: Any, handler: Any) -> Any:
         """Sanitize the complete outcome pipeline, including combination checks."""
         return cls._validate_content_free(value, handler)
-
-
-class PublicTaskContractSummary(_RunResponseModel):
-    work_type: str = Field(min_length=1, max_length=64)
-    summary_ref: str = Field(min_length=1, max_length=256)
-    requirement_count: int = Field(ge=0, le=128)
-
-
-class PrepareKnowledgeRunResponse(SDKBaseModel):
-    proposal_id: UUID
-    proposal_version: int = Field(ge=1)
-    expires_at: AwareDatetime
-    inferred_work_type: str = Field(min_length=1, max_length=64)
-    task_contract_summary: PublicTaskContractSummary
-    planned_checks: tuple[str, ...] = Field(default_factory=tuple, max_length=64)
-    unavailable_checks: tuple[str, ...] = Field(default_factory=tuple, max_length=64)
-    expected_duration_seconds: int = Field(ge=1, le=86_400)
-    estimated_credits: CreditAmountProjectionV1 | str | None = Field(
-        default=None, description="Deprecated legacy scalar; prefer billing_projection. "
-    )
-    maximum_credits: CreditAmountProjectionV1 | str | None = Field(
-        default=None, description="Deprecated legacy scalar; prefer billing_projection. "
-    )
-    billing_projection: PrepareCreditsProjectionV1 | None = None
-    guest_slot_cost: int | None = Field(default=None, ge=0, le=1)
-    start_admissible: bool
-    proposal_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
-
-    @field_validator("proposal_id", mode="before")
-    @classmethod
-    def _proposal_id(cls, value: object) -> object:
-        if isinstance(value, UUID):
-            return value
-        return UUID(str(value))
-
-    @field_validator("expires_at", mode="before")
-    @classmethod
-    def _expires_at(cls, value: object) -> object:
-        return _coerce_aware_datetime(value)
-
-    @field_validator("planned_checks", "unavailable_checks", mode="before")
-    @classmethod
-    def _checks(cls, value: object) -> object:
-        return _coerce_tuple(value)
 
 
 class PublicRunListItem(_RunResponseModel):
@@ -803,6 +718,7 @@ class PublicRunEvent(_RunResponseModel):
     estimated_completion_seconds: dict[str, int] | None = None
     terminal_refs: tuple[str, ...] = Field(default_factory=tuple, max_length=8)
     event_cursor: str = Field(min_length=1, max_length=512, pattern=RUN_CURSOR_PATTERN.pattern)
+    progress: PublicRunProgress | None = None
 
     @field_validator("event_cursor", mode="before")
     @classmethod
@@ -813,6 +729,23 @@ class PublicRunEvent(_RunResponseModel):
     @classmethod
     def _terminal_refs(cls, value: object) -> object:
         return validate_terminal_refs(value)
+
+    @property
+    def step(self) -> RunStepLayer | None:
+        """The step layer of a `run.step.<layer>` event; None for status and billing events."""
+
+        return step_layer(self.message_key)
+
+    @property
+    def is_billing_settled(self) -> bool:
+        """True for the event that closes the Run's story after its terminal event."""
+
+        return self.message_key == BILLING_SETTLED_MESSAGE_KEY
+
+    def label(self, language: str = "en") -> str:
+        """Wording of this event in `de` or `en`; analyze steps carry `(done/total)`."""
+
+        return event_label(self.message_key, self.progress, language)
 
 
 class PublicRunHeartbeat(_RunResponseModel):

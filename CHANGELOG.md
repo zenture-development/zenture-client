@@ -8,6 +8,23 @@ state.
 
 ## Unreleased
 
+## 1.3.0 (2026-12-15)
+
+- A Run starts in one call. `runs.run(...)` (sync and async) sends one `POST /v1/runs` with the caller's idempotency
+  key as given and returns the queued Run; the `:prepare` / `:create` key suffixes are gone. `runs.prepare()`,
+  `runs.create()`, `PrepareKnowledgeRunResponse` and `CreateRunRequest` are removed (the Backend has no prepare step).
+  A key saved by 1.2.x replays the same Run. Release decision 2026-12-15: prepare/create removed in a minor
+  (1.3.0, not 2.0.0), because the Backend no longer has the step they called.
+- `PublicRunResponse` loses `criteria` and `statements` (`PublicRunCriterion`, `PublicRunStatement` are removed).
+  The bundled OpenAPI artifact still lists them until it is regenerated from the Backend.
+- Run events are typed by step: `PublicRunEvent.progress` (`PublicRunProgress`: `done`, `total`; analyze steps only),
+  `.step` (`comprehend`, `analyze`, `conclude`, from `message_key` `run.step.<layer>`), `.is_billing_settled` and
+  `.label("de" or "en")`. `iter_events` delivers `run.billing.settled` after the terminal event and then ends; the
+  wait after the terminal event is bounded (about 60 seconds, clamped by `timeout`; `stop()` and a silent stream end
+  it cleanly, a transport or API error is raised). `runs.wait()` stops at the terminal event. Events arrive once with
+  increasing `sequence`, also across a restart from the head after a trimmed cursor.
+- `ZentureAPIError` carries `reason` and `next_action` of the error body (`null` when the Backend sends none; a full
+  queue answers 503 with `Retry-After`). `next_action` is not length-capped.
 - `PublicRunResponse` gains `limitations`: a tuple of `PublicRunLimitation` (`limitation_ref`, `summary`) stating what
   the Run did not check or could not cover, in the Engine's order. Always present; `()` when nothing was left out or
   the Backend predates the field. The committed OpenAPI artifact and `docs/response-shapes.md` follow the Gateway

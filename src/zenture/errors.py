@@ -32,9 +32,13 @@ class ZentureAPIError(ZentureError):
         retry_after_seconds: int | None = None,
         issues: tuple[ValidationIssue, ...] = (),
         retryable: bool = False,
+        reason: str | None = None,
+        next_action: str | None = None,
     ) -> None:
         self.message = redact_text(message)
         self.retryable = retryable
+        self.reason = reason
+        self.next_action = next_action
         self.error_code = error_code
         self.status_code = status_code
         self.request_id = request_id
@@ -129,7 +133,7 @@ class ZentureArtifactQuotaExceededError(ZentureAPIError):
 
 
 class ZentureArtifactUnavailableError(ZentureAPIError):
-    """Raised when Run prepare cannot read a file right now (503, retryable)."""
+    """Raised when a Run start cannot read a file right now (503, retryable)."""
 
 
 class ZentureLengthRequiredError(ZentureAPIError):
@@ -295,6 +299,8 @@ def error_from_response(
         retry_after_seconds=envelope.error.retry_after_seconds,
         issues=envelope.error.issues,
         retryable=envelope.error.retryable,
+        reason=envelope.error.reason,
+        next_action=envelope.error.next_action,
     )
 
 

@@ -37,29 +37,7 @@ if TYPE_CHECKING:
 # Deterministic synthetic fixture for MockTransport-only tests; no real credentials/network.
 API_KEY = f"zt_live_{UUID(int=0).hex}"
 RUN_ID = "run_33333333333343338333333333333333"
-PROPOSAL_ID = "33333333-3333-4333-8333-333333333333"
 MAX_STREAM_EVENT_BYTES = 512 * 1024
-
-
-def _proposal() -> dict[str, object]:
-    return {
-        "proposal_id": PROPOSAL_ID,
-        "proposal_version": 1,
-        "expires_at": "2026-08-30T12:30:00Z",
-        "inferred_work_type": "answer",
-        "task_contract_summary": {
-            "work_type": "answer",
-            "summary_ref": "snapshot:task-summary-v1",
-            "requirement_count": 1,
-        },
-        "planned_checks": ["check:material-claims"],
-        "unavailable_checks": [],
-        "expected_duration_seconds": 30,
-        "estimated_credits": "12",
-        "maximum_credits": "24",
-        "start_admissible": True,
-        "proposal_hash": "a" * 64,
-    }
 
 
 def _run(*, status: str = "queued", run_id: str = RUN_ID) -> dict[str, object]:
@@ -1404,10 +1382,8 @@ def test_sync_run_helper_preserves_idempotency_and_wait_hint() -> None:
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request)
-        if request.url.path.endswith("/runs/prepare"):
-            return httpx.Response(200, json=_proposal())
         assert request.url.path.endswith("/runs")
-        assert request.headers["idempotency-key"] == "run-1:create"
+        assert request.headers["idempotency-key"] == "run-1"
         assert request.headers["prefer"] == "wait=15"
         return httpx.Response(202, json=_run())
 
@@ -1423,7 +1399,7 @@ def test_sync_run_helper_preserves_idempotency_and_wait_hint() -> None:
     )
 
     assert result.run_id == RUN_ID
-    assert seen[0].headers["idempotency-key"] == "run-1:prepare"
+    assert len(seen) == 1
     client.close()
 
 

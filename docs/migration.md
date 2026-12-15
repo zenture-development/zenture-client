@@ -21,14 +21,14 @@ on a POSIX shell:
 ```bash
 python3 -m venv .venv-zenture
 .venv-zenture/bin/python -m pip uninstall -y zenture-sdk
-.venv-zenture/bin/python -m pip install --upgrade zenture==1.2.4
+.venv-zenture/bin/python -m pip install --upgrade zenture==1.3.0
 ```
 
 For an existing virtual environment containing `zenture-sdk`, skip creation
 and substitute its Python executable in both commands. On Windows, the
 executable inside the environment is `Scripts/python.exe` instead of
 `bin/python`. The `--upgrade` flag also updates an existing canonical
-`zenture` installation, including 1.1.0, 1.2.0, 1.2.1, 1.2.2 or 1.2.3, to 1.2.4. If you come from a canonical
+`zenture` installation, including 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.2.3 or 1.2.4, to 1.3.0. If you come from a canonical
 1.1.x release, read [Upgrading to 1.2.0](#upgrading-to-120) first; 1.2.1 adds standards and
 learning fields and breaks nothing ([Upgrading to 1.2.1](#upgrading-to-121)).
 
@@ -45,6 +45,20 @@ remains noninteractive; MCP login does not read that token. MCP uses separate
 account OAuth credentials and explicit login; ordinary client calls never
 start login. See [authentication](./authentication.md) and
 [hosted MCP clients](./mcp-client.md) for those public interfaces.
+
+## Upgrading to 1.3.0
+
+- A Run starts in one call: `runs.run(...)` sends one `POST /v1/runs` with your idempotency key as given (no
+  `:prepare` / `:create` suffix) and returns the queued Run. `runs.prepare()` and `runs.create()` are gone; the
+  Backend has no prepare step any more. Code that called `runs.run(...)` needs no change. A key saved by 1.2.x
+  replays the same Run when you retry it with 1.3.0.
+- `PublicRunResponse` no longer has `criteria` and `statements`; findings, limitations, coverage and `changes` carry
+  the result. `PrepareKnowledgeRunResponse` and `CreateRunRequest` are removed.
+- Run events carry the step: `PublicRunEvent.step` (`comprehend`, `analyze`, `conclude`), `progress` (`done`/`total`,
+  analyze steps only), `is_billing_settled` and `label("de" or "en")`. After the terminal event `iter_events` also
+  delivers `run.billing.settled` before it ends.
+- A full queue answers 503 with `Retry-After`; `ZentureAPIError` now carries `reason` and `next_action` next to
+  `retry_after`.
 
 ## Upgrading to 1.2.4
 
