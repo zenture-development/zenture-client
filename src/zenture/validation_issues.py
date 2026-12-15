@@ -137,8 +137,8 @@ def safe_issues(
 ) -> tuple[ValidationIssue, ...]:
     """Resolve public schema facts lazily to keep value models independent."""
     from zenture._contract.models import (
+        AcceptRunRequest,
         ArtifactUploadRequest,
-        CreateRunRequest,
         PrepareKnowledgeRunRequest,
         RecordRunOutcomeRequest,
         RunHeaderSchema,
@@ -147,8 +147,8 @@ def safe_issues(
     from zenture.validation_projection import sanitize_issues
 
     models: list[type[BaseModel]] = [
+        AcceptRunRequest,
         ArtifactUploadRequest,
-        CreateRunRequest,
         PrepareKnowledgeRunRequest,
         RecordRunOutcomeRequest,
         RunParameterSchema,

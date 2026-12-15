@@ -13,14 +13,12 @@ from zenture._contract.run_read import (
     PublicDecision,
     PublicRunBilling,
     PublicRunChanges,
-    PublicRunCriterion,
     PublicRunEvidence,
     PublicRunFinding,
     PublicRunLearning,
     PublicRunResolvedFinding,
     PublicRunResponse,
     PublicRunStandard,
-    PublicRunStatement,
     RunStatus,
 )
 from zenture._resources._run_wait import (
@@ -40,11 +38,12 @@ RUN_READ_MODELS: dict[str, Any] = {
     "PublicRunBilling": PublicRunBilling,
     "PublicRunStandard": PublicRunStandard,
     "PublicRunLearning": PublicRunLearning,
-    "PublicRunCriterion": PublicRunCriterion,
-    "PublicRunStatement": PublicRunStatement,
     "PublicRunChanges": PublicRunChanges,
     "PublicRunResolvedFinding": PublicRunResolvedFinding,
 }
+# The Run read dropped criteria and statements; the bundled OpenAPI artifact still lists them until it is
+# regenerated from the Backend, so they are the only properties allowed to exist in the artifact alone.
+RETIRED_IN_MODEL: dict[str, set[str]] = {"PublicRunResponse": {"criteria", "statements"}}
 
 
 def _schemas() -> dict[str, Any]:
@@ -89,7 +88,7 @@ def _model_enums(annotation: Any) -> set[Any]:
 def test_run_read_model_fields_and_required_equal_the_openapi_schema(name: str) -> None:
     schema = _schemas()[name]
     model = RUN_READ_MODELS[name]
-    assert set(model.model_fields) == set(schema["properties"])
+    assert set(model.model_fields) == set(schema["properties"]) - RETIRED_IN_MODEL.get(name, set())
     required = {field for field, info in model.model_fields.items() if info.is_required()}
     assert required == set(schema.get("required", []))
 

@@ -91,25 +91,6 @@ class PublicRunLimitation(RunResponseModel):
     summary: str = Field(min_length=1, max_length=512)
 
 
-class PublicRunCriterion(RunResponseModel):
-    ref: str = Field(max_length=300)
-    status: Literal["satisfied", "not_satisfied", "uncertain", "unavailable"]
-    reason: str = Field(min_length=1, max_length=128)
-    hard_gate: bool
-    explanation: str | None = Field(default=None, min_length=1, max_length=1000)
-
-
-class PublicRunStatement(RunResponseModel):
-    """One statement of the answer and its assessment (offsets only, never the text)."""
-
-    ref: str = Field(max_length=128)
-    assessment: Literal["supported", "contradicted", "unsupported", "unverifiable", "not_factual"]
-    reason: str = Field(min_length=1, max_length=128)
-    cited: bool
-    start: int = Field(ge=0)
-    end: int = Field(ge=1)
-
-
 class PublicRunResolvedFinding(RunResponseModel):
     """A finding of the revised Run that no longer stands: its category and the quoted place it sat at."""
 
@@ -145,8 +126,6 @@ class PublicRunResponse(RunResponseModel):
     standards: tuple[PublicRunStandard, ...] | None = Field(default=None, max_length=16)
     learning: PublicRunLearning | None = None
     eta_seconds: int | None = Field(default=None, ge=0, le=86_400)
-    criteria: tuple[PublicRunCriterion, ...] | None = Field(default=None, max_length=32)
-    statements: tuple[PublicRunStatement, ...] | None = Field(default=None, max_length=61)
     changes: PublicRunChanges | None = None
 
     @field_validator("status", mode="before")
@@ -159,9 +138,7 @@ class PublicRunResponse(RunResponseModel):
     def _acceptance_decision(cls, value: object) -> object:
         return PublicDecision(value) if isinstance(value, str) else value
 
-    @field_validator(
-        "findings", "limitations", "standards", "criteria", "statements", mode="before"
-    )
+    @field_validator("findings", "limitations", "standards", mode="before")
     @classmethod
     def _collections(cls, value: object) -> object:
         return coerce_tuple(value)

@@ -95,32 +95,6 @@ def test_a_non_terminal_run_carries_only_status_next_action_hint_and_eta() -> No
     assert (run.next_action, run.eta_seconds) == ("get_run", 40)
 
 
-def test_the_full_view_adds_criteria_and_statements() -> None:
-    run = PublicRunResponse.model_validate(
-        {
-            **_terminal(),
-            "criteria": [
-                {"ref": "c1", "status": "not_satisfied", "reason": "missing", "hard_gate": True}
-            ],
-            "statements": [
-                {
-                    "ref": "s1",
-                    "assessment": "unsupported",
-                    "reason": "no_source",
-                    "cited": False,
-                    "start": 0,
-                    "end": 9,
-                }
-            ],
-        }
-    )
-
-    assert run.criteria is not None
-    assert run.criteria[0].hard_gate is True
-    assert run.statements is not None
-    assert (run.statements[0].start, run.statements[0].end) == (0, 9)
-
-
 def test_a_revision_run_exposes_what_changed_about_its_predecessor_findings() -> None:
     run = PublicRunResponse.model_validate(
         {

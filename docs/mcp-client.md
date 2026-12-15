@@ -78,7 +78,7 @@ refresh, store or log it.
 
 Run execution takes inline text or a `zenture_ref` from an uploaded file
 (`artifact_not_ready` carries `retry_after_seconds`). Raw MCP `run` also supports `predecessor_run_id`; these Python
-MCP wrappers do not expose it yet. Use REST `runs.create()` / `runs.run()` for
+MCP wrappers do not expose it yet. Use REST `runs.run()` for
 linked follow-ups from Python, preserving the predecessor on idempotent recovery. (The hosted
 server accepts `predecessor_run_id` but no longer advertises it in the tool schema.)
 

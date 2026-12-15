@@ -39,32 +39,9 @@ def _run() -> dict[str, object]:
     }
 
 
-def _proposal() -> dict[str, object]:
-    return {
-        "proposal_id": "33333333-3333-4333-8333-333333333333",
-        "proposal_version": 1,
-        "expires_at": "2026-08-30T12:30:00Z",
-        "inferred_work_type": "answer",
-        "task_contract_summary": {
-            "work_type": "answer",
-            "summary_ref": "snapshot:task-summary-v1",
-            "requirement_count": 1,
-        },
-        "planned_checks": [],
-        "unavailable_checks": [],
-        "expected_duration_seconds": 30,
-        "estimated_credits": "12",
-        "maximum_credits": "24",
-        "start_admissible": True,
-        "proposal_hash": "b" * 64,
-    }
-
-
-def _sync(prepared: list[dict[str, object]]) -> ZentureClient:
+def _sync(started: list[dict[str, object]]) -> ZentureClient:
     def handler(request: httpx.Request) -> httpx.Response:
-        if request.url.path == "/v1/runs/prepare":
-            prepared.append(json.loads(request.content))
-            return httpx.Response(200, json=_proposal())
+        started.append(json.loads(request.content))
         return httpx.Response(202, json=_run())
 
     return ZentureClient(
@@ -74,58 +51,50 @@ def _sync(prepared: list[dict[str, object]]) -> ZentureClient:
     )
 
 
-def test_prepare_and_run_send_the_reference_file_as_a_zenture_ref_only_when_given() -> None:
-    prepared: list[dict[str, object]] = []
-    client = _sync(prepared)
+def test_run_sends_the_reference_file_as_a_zenture_ref_only_when_given() -> None:
+    started: list[dict[str, object]] = []
+    client = _sync(started)
     try:
-        client.runs.prepare(task="Check.", artifact=ANSWER, idempotency_key="k")
-        client.runs.prepare(
-            task="Check.", artifact=ANSWER, idempotency_key="k", reference_file=REFERENCE
-        )
+        client.runs.run(task="Check.", artifact=ANSWER, idempotency_key="k")
         client.runs.run(
             task="Check.", artifact=ANSWER, idempotency_key="k", reference_file=REFERENCE
         )
     finally:
         client.close()
-    assert "reference_file" not in prepared[0]
-    assert prepared[1]["reference_file"] == {"type": "zenture_ref", "value": REFERENCE}
-    assert prepared[2] == prepared[1]
+    assert "reference_file" not in started[0]
+    assert started[1]["reference_file"] == {"type": "zenture_ref", "value": REFERENCE}
 
 
 @pytest.mark.parametrize("bad", ["", "run_1234567890", "../" + REFERENCE, "art_", REFERENCE + "/x"])
 def test_a_malformed_reference_file_fails_locally_before_any_request(bad: str) -> None:
-    prepared: list[dict[str, object]] = []
-    client = _sync(prepared)
+    started: list[dict[str, object]] = []
+    client = _sync(started)
     try:
         with pytest.raises(ValidationError):
-            client.runs.prepare(
-                task="Check.", artifact=ANSWER, idempotency_key="k", reference_file=bad
-            )
+            client.runs.run(task="Check.", artifact=ANSWER, idempotency_key="k", reference_file=bad)
     finally:
         client.close()
-    assert prepared == []
+    assert started == []
 
 
 def test_a_reference_file_next_to_a_file_answer_fails_locally() -> None:
-    prepared: list[dict[str, object]] = []
-    client = _sync(prepared)
+    started: list[dict[str, object]] = []
+    client = _sync(started)
     try:
         with pytest.raises(ValidationError):
-            client.runs.prepare(
+            client.runs.run(
                 task="Check.", artifact=FILE_ANSWER, idempotency_key="k", reference_file=REFERENCE
             )
     finally:
         client.close()
-    assert prepared == []
+    assert started == []
 
 
-def test_async_prepare_and_run_send_the_reference_file() -> None:
-    prepared: list[dict[str, object]] = []
+def test_async_run_sends_the_reference_file() -> None:
+    started: list[dict[str, object]] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
-        if request.url.path == "/v1/runs/prepare":
-            prepared.append(json.loads(request.content))
-            return httpx.Response(200, json=_proposal())
+        started.append(json.loads(request.content))
         return httpx.Response(202, json=_run())
 
     async def scenario() -> None:
@@ -142,7 +111,7 @@ def test_async_prepare_and_run_send_the_reference_file() -> None:
             await client.aclose()
 
     asyncio.run(scenario())
-    assert prepared[0]["reference_file"] == {"type": "zenture_ref", "value": REFERENCE}
+    assert started[0]["reference_file"] == {"type": "zenture_ref", "value": REFERENCE}
 
 
 def test_list_items_carry_reference_file_attached_defaulting_to_false() -> None:

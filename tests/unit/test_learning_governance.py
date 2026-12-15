@@ -12,7 +12,6 @@ from pydantic import ValidationError
 from test_run_reference_file import (
     ANSWER,
     API_KEY,
-    _proposal,  # pyright: ignore[reportPrivateUsage] -- shared Run fixture
     _run,  # pyright: ignore[reportPrivateUsage] -- shared Run fixture
 )
 
@@ -22,9 +21,7 @@ from zenture._contract import PublicRunResponse
 
 def _sync(prepared: list[dict[str, object]]) -> ZentureClient:
     def handler(request: httpx.Request) -> httpx.Response:
-        if request.url.path == "/v1/runs/prepare":
-            prepared.append(json.loads(request.content))
-            return httpx.Response(200, json=_proposal())
+        prepared.append(json.loads(request.content))
         return httpx.Response(202, json=_run())
 
     return ZentureClient(
@@ -34,18 +31,11 @@ def _sync(prepared: list[dict[str, object]]) -> ZentureClient:
     )
 
 
-def test_prepare_and_run_send_the_context_and_the_standards_set_only_when_given() -> None:
+def test_run_sends_the_context_and_the_standards_set_only_when_given() -> None:
     prepared: list[dict[str, object]] = []
     client = _sync(prepared)
     try:
-        client.runs.prepare(task="Check.", artifact=ANSWER, idempotency_key="k")
-        client.runs.prepare(
-            task="Check.",
-            artifact=ANSWER,
-            idempotency_key="k",
-            learning_context="organization",
-            standards="organization",
-        )
+        client.runs.run(task="Check.", artifact=ANSWER, idempotency_key="k")
         client.runs.run(
             task="Check.",
             artifact=ANSWER,
@@ -61,7 +51,6 @@ def test_prepare_and_run_send_the_context_and_the_standards_set_only_when_given(
         "organization",
         "organization",
     )
-    assert prepared[2] == prepared[1]
 
 
 @pytest.mark.parametrize(
@@ -73,7 +62,7 @@ def test_an_unknown_value_fails_locally_before_any_request(field: str, value: st
     unchecked: dict[str, Any] = {field: value}
     try:
         with pytest.raises((ValidationError, ValueError)):
-            client.runs.prepare(task="Check.", artifact=ANSWER, idempotency_key="k", **unchecked)
+            client.runs.run(task="Check.", artifact=ANSWER, idempotency_key="k", **unchecked)
     finally:
         client.close()
     assert prepared == []
@@ -83,9 +72,7 @@ def test_async_run_sends_the_same_fields() -> None:
     prepared: list[dict[str, object]] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
-        if request.url.path == "/v1/runs/prepare":
-            prepared.append(json.loads(request.content))
-            return httpx.Response(200, json=_proposal())
+        prepared.append(json.loads(request.content))
         return httpx.Response(202, json=_run())
 
     async def scenario() -> None:
