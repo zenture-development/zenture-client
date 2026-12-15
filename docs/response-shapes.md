@@ -31,8 +31,7 @@ Run in `.run`, while REST `runs.get()` returns it directly.
 | `PUT` | `/v1/run-artifacts/uploads/{upload_id}` | `202` | `client.runs.attach_artifact(...)` | `PublicUploadAcceptedResponse` |
 | `GET` | `/v1/run-artifacts/{artifact_id}` | `200` | `httpx` direct call | `PublicArtifactStatusResponse` |
 | `GET` | `/v1/runs` | `200` | `client.runs.list(...)` | `PublicRunCollectionResponse` |
-| `POST` | `/v1/runs` | `200, 202` | `client.runs.create(...)`, `client.runs.run(...)` | `PublicRunResponse` |
-| `POST` | `/v1/runs/prepare` | `200` | `client.runs.prepare(...)` | `PrepareRunResponse` |
+| `POST` | `/v1/runs` | `200, 202` | `client.runs.run(...)` | `PublicRunResponse` |
 | `GET` | `/v1/runs/{run_id}` | `200` | `client.runs.get(...)` | `PublicRunResponse` |
 | `POST` | `/v1/runs/{run_id}/cancel` | `200` | `client.runs.cancel(...)` | `PublicRunResponse` |
 | `GET` | `/v1/runs/{run_id}/events` | `200` | `client.runs.list_events(...)` | `PublicRunEventsResponse` |
@@ -319,7 +318,7 @@ Schema: `PublicRunCollectionResponse`
 
 ### `POST /v1/runs`
 
-Client surface: `client.runs.create(...)`, `client.runs.run(...)`
+Client surface: `client.runs.run(...)`
 
 Client model: `PublicRunResponse`
 
@@ -371,15 +370,6 @@ Schema: `PublicRunResponse`
       "example"
     ]
   },
-  "criteria": [
-    {
-      "explanation": "example",
-      "hard_gate": "example",
-      "reason": "example",
-      "ref": "example",
-      "status": "active"
-    }
-  ],
   "eta_seconds": 1,
   "findings": [
     {
@@ -409,16 +399,6 @@ Schema: `PublicRunResponse`
     {
       "result": "example",
       "standard_id": "example"
-    }
-  ],
-  "statements": [
-    {
-      "assessment": "example",
-      "cited": "example",
-      "end": "example",
-      "reason": "example",
-      "ref": "example",
-      "start": "example"
     }
   ],
   "status": "created"
@@ -448,15 +428,6 @@ Schema: `PublicRunResponse`
       "example"
     ]
   },
-  "criteria": [
-    {
-      "explanation": "example",
-      "hard_gate": "example",
-      "reason": "example",
-      "ref": "example",
-      "status": "active"
-    }
-  ],
   "eta_seconds": 1,
   "findings": [
     {
@@ -488,85 +459,7 @@ Schema: `PublicRunResponse`
       "standard_id": "example"
     }
   ],
-  "statements": [
-    {
-      "assessment": "example",
-      "cited": "example",
-      "end": "example",
-      "reason": "example",
-      "ref": "example",
-      "start": "example"
-    }
-  ],
   "status": "created"
-}
-```
-
-### `POST /v1/runs/prepare`
-
-Client surface: `client.runs.prepare(...)`
-
-Client model: `PrepareRunResponse`
-
-Auth mode: `api_token`
-
-Scopes: `evaluation:run`
-
-Idempotency: `required`
-
-Request body schema: `PrepareRunRequest`
-
-Request body example:
-
-```json
-{
-  "artifact": {
-    "type": "example",
-    "value": "example"
-  },
-  "learning_context": "private",
-  "profile": "fast",
-  "reference_file": {
-    "type": "zenture_ref",
-    "value": "example"
-  },
-  "standards": "organization",
-  "task": "example"
-}
-```
-
-Response `200` as `application/json`:
-
-Schema: `PrepareRunResponse`
-
-```json
-{
-  "billing_projection": {
-    "estimated_credits": "example",
-    "maximum_credits": "example",
-    "schema_version": "run.prepare_credits_projection.v1"
-  },
-  "estimated_credits": "example",
-  "expected_duration_seconds": 1,
-  "expires_at": "example",
-  "guest_slot_cost": "example",
-  "inferred_work_type": "example",
-  "maximum_credits": "example",
-  "planned_checks": [
-    "example"
-  ],
-  "proposal_hash": "example",
-  "proposal_id": "example",
-  "proposal_version": 1,
-  "start_admissible": true,
-  "task_contract_summary": {
-    "requirement_count": 1,
-    "summary_ref": "example",
-    "work_type": "example"
-  },
-  "unavailable_checks": [
-    "example"
-  ]
 }
 ```
 
@@ -607,15 +500,6 @@ Schema: `PublicRunResponse`
       "example"
     ]
   },
-  "criteria": [
-    {
-      "explanation": "example",
-      "hard_gate": "example",
-      "reason": "example",
-      "ref": "example",
-      "status": "active"
-    }
-  ],
   "eta_seconds": 1,
   "findings": [
     {
@@ -645,16 +529,6 @@ Schema: `PublicRunResponse`
     {
       "result": "example",
       "standard_id": "example"
-    }
-  ],
-  "statements": [
-    {
-      "assessment": "example",
-      "cited": "example",
-      "end": "example",
-      "reason": "example",
-      "ref": "example",
-      "start": "example"
     }
   ],
   "status": "created"
@@ -706,15 +580,6 @@ Schema: `PublicRunResponse`
       "example"
     ]
   },
-  "criteria": [
-    {
-      "explanation": "example",
-      "hard_gate": "example",
-      "reason": "example",
-      "ref": "example",
-      "status": "active"
-    }
-  ],
   "eta_seconds": 1,
   "findings": [
     {
@@ -744,16 +609,6 @@ Schema: `PublicRunResponse`
     {
       "result": "example",
       "standard_id": "example"
-    }
-  ],
-  "statements": [
-    {
-      "assessment": "example",
-      "cited": "example",
-      "end": "example",
-      "reason": "example",
-      "ref": "example",
-      "start": "example"
     }
   ],
   "status": "created"
@@ -883,15 +738,6 @@ Schema: `PublicRunOutcomeResponse`
       "example"
     ]
   },
-  "criteria": [
-    {
-      "explanation": "example",
-      "hard_gate": "example",
-      "reason": "example",
-      "ref": "example",
-      "status": "active"
-    }
-  ],
   "eta_seconds": 1,
   "findings": [
     {
@@ -921,16 +767,6 @@ Schema: `PublicRunOutcomeResponse`
     {
       "result": "example",
       "standard_id": "example"
-    }
-  ],
-  "statements": [
-    {
-      "assessment": "example",
-      "cited": "example",
-      "end": "example",
-      "reason": "example",
-      "ref": "example",
-      "start": "example"
     }
   ],
   "status": "created"
@@ -1578,7 +1414,7 @@ Run and artifact operations accept `X-Zenture-Error-Details: issues` to request 
 
 When available, `error.issues` contains 1–20 deduplicated entries. Each has a JSON Pointer `path` to a public argument and a closed `category`; optional `constraints` describe public bounds or allowed values. Input values, unknown key names and validator context are excluded. Details are omitted when unavailable, never null or an empty array.
 
-Example of a Run prepare error when details are requested:
+Example of a Run start error when details are requested:
 
 ```json
 {

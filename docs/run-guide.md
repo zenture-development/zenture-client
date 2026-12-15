@@ -224,9 +224,12 @@ To obtain the final Credits, re-read the Run (`runs.get(run_id)`) every few seco
 until `billing.status` is no longer `pending`; settlement normally takes
 seconds and is bounded to about five minutes, after which a still-pending Run is
 a support matter, not a reason to start a new Run. The server keeps the stream open after the terminal event until the
-`run.billing.settled` event (same terminal `status`) or about five minutes;
-`runs.iter_events()` and `runs.wait()` stop listening at the terminal event, so
-re-read the Run for the amount.
+`run.billing.settled` event (same terminal `status`) or about five minutes.
+`runs.wait()` stops at the terminal event. `runs.iter_events()` continues after it and
+delivers `run.billing.settled` if it arrives, but waits at most about 60 seconds (less if
+your `timeout` ends sooner or `stop()` returns True), then ends cleanly; a transport or API
+error after the terminal event is raised. Either way, re-read the Run for the amount
+when no `run.billing.settled` event arrived.
 
 Report technical status, acceptance decision, relevant findings and limitations
 separately. `ready` is scoped to the evaluated requirements and evidence, not a

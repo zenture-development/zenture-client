@@ -1,8 +1,6 @@
 """The SDK on the queue-first Run lifecycle, against a scripted server that speaks the Backend's wire.
 
-The frames follow the Backend's public models: `POST /v1/runs` answers 202 with the queued Run, the event stream
-carries `run.event` frames whose `message_key` is `run.status.<status>` / `run.step.<layer>` / `run.billing.settled`,
-`progress {done,total}` only inside analyze steps, a stream-id `event_id`, and a sequence derived from the stream.
+The scripted server and its frames (the Backend's real shapes) live in `_run_wire`.
 """
 
 from __future__ import annotations
@@ -10,10 +8,20 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
-from uuid import UUID
 
 import httpx
 import pytest
+from _run_wire import (
+    API_KEY,
+    KEY,
+    RUN_ID,
+    frame,
+    queued_run,
+    saturation_503,
+    sse,
+    story,
+    synthesized,
+)
 
 from zenture import AsyncZentureClient, ZentureClient
 from zenture._contract import PublicRunEvent
@@ -21,70 +29,6 @@ from zenture.errors import ZentureAPIError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-
-API_KEY = f"zt_live_{UUID(int=0).hex}"
-RUN_ID = "run_33333333333343338333333333333333"
-STREAM_PATH = f"/v1/runs/{RUN_ID}/events/stream"
-BASE_MS = 1_765_800_000_000
-KEY = "start-2026-12-15-a"
-
-
-def _frame(
-    n: int,
-    status: str,
-    message_key: str,
-    *,
-    progress: tuple[int, int] | None = None,
-    ms: int | None = None,
-    sequence: int | None = None,
-) -> dict[str, object]:
-    """One `run.event` as the Backend serializes it (stream id as event_id; absent progress is omitted)."""
-
-    stream_id = f"{BASE_MS + (ms if ms is not None else n)}-0"
-    frame: dict[str, object] = {
-        "type": "run.event",
-        "event_id": stream_id,
-        "run_id": RUN_ID,
-        "sequence": sequence if sequence is not None else (BASE_MS + n) * 1000,
-        "status": status,
-        "message_key": message_key,
-        "progress_percent": None,
-        "jobs_ahead": None,
-        "estimated_start_seconds": None,
-        "estimated_completion_seconds": None,
-        "terminal_refs": [],
-        "event_cursor": f"v2.{stream_id}.mac{n}",
-    }
-    if progress is not None:
-        frame["progress"] = {"done": progress[0], "total": progress[1]}
-    return frame
-
-
-def _sse(*frames: dict[str, object]) -> httpx.Response:
-    body = "".join(
-        f"id: {frame['event_id']}\nevent: run.event\ndata: "
-        f"{json.dumps(frame, sort_keys=True, separators=(',', ':'))}\n\n"
-        for frame in frames
-    )
-    return httpx.Response(200, headers={"content-type": "text/event-stream"}, content=body.encode())
-
-
-def _story() -> list[dict[str, object]]:
-    return [
-        _frame(1, "queued", "run.status.queued"),
-        _frame(2, "running", "run.status.running"),
-        _frame(3, "running", "run.step.comprehend"),
-        _frame(4, "running", "run.step.analyze", progress=(0, 2)),
-        _frame(5, "running", "run.step.analyze", progress=(1, 2)),
-        _frame(6, "running", "run.step.analyze", progress=(2, 2)),
-        _frame(7, "running", "run.step.conclude"),
-        _frame(8, "completed", "run.status.completed"),
-        _frame(9, "completed", "run.billing.settled"),
-    ]
-
-
-def _queued_run() -> dict[str, object]:
-    return {"run_id": RUN_ID, "status": "queued", "next_action": "wait_for_run", "eta_seconds": 30}
 
 
 def _client(handler: Callable[[httpx.Request], httpx.Response], **kwargs: object) -> ZentureClient:
@@ -113,7 +57,7 @@ def test_start_is_one_call_with_the_raw_key() -> None:
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request)
-        return httpx.Response(202, json=_queued_run())
+        return httpx.Response(202, json=queued_run())
 
     client = _client(handler, max_retries=0)
     run = client.runs.run(
@@ -146,7 +90,7 @@ async def test_async_start_is_one_call_with_the_raw_key() -> None:
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request)
-        return httpx.Response(202, json=_queued_run())
+        return httpx.Response(202, json=queued_run())
 
     client = AsyncZentureClient(
         api_key=API_KEY, http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler))
@@ -172,7 +116,7 @@ def test_prepare_and_create_are_gone() -> None:
     client.close()
 
 
-def test_full_queue_503_is_retried_with_the_same_key_after_retry_after(
+def test_full_queue_503_is_retried_with_the_same_key_after_the_capped_retry_after(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     import zenture._transport.sync as sync_transport
@@ -188,21 +132,8 @@ def test_full_queue_503_is_retried_with_the_same_key_after_retry_after(
     def handler(request: httpx.Request) -> httpx.Response:
         keys.append(request.headers["idempotency-key"])
         if len(keys) == 1:
-            return httpx.Response(
-                503,
-                headers={"Retry-After": "5"},
-                json={
-                    "error": {
-                        "code": "capacity_temporarily_unavailable",
-                        "message": "Public Run request failed.",
-                        "retryable": True,
-                        "retry_after_seconds": 5,
-                        "reason": "global_saturation",
-                    },
-                    "request_id": "req_00000000000000000000000000000000",
-                },
-            )
-        return httpx.Response(202, json=_queued_run())
+            return saturation_503()
+        return httpx.Response(202, json=queued_run())
 
     client = _client(handler, max_retries=1)
     run = client.runs.run(
@@ -214,27 +145,12 @@ def test_full_queue_503_is_retried_with_the_same_key_after_retry_after(
 
     assert run.status.value == "queued"
     assert keys == [KEY, KEY]
-    assert sleeps == [5.0]
+    # Retry-After 30 is honored up to the configured max backoff (8 s by default)
+    assert sleeps == [8.0]
 
 
 def test_full_queue_503_surfaces_the_retry_hint_when_not_retried() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(
-            503,
-            headers={"Retry-After": "5"},
-            json={
-                "error": {
-                    "code": "capacity_temporarily_unavailable",
-                    "message": "Public Run request failed.",
-                    "retryable": True,
-                    "retry_after_seconds": 5,
-                    "reason": "global_saturation",
-                },
-                "request_id": "req_00000000000000000000000000000000",
-            },
-        )
-
-    client = _client(handler, max_retries=0)
+    client = _client(lambda request: saturation_503(), max_retries=0)
     with pytest.raises(ZentureAPIError) as raised:
         client.runs.run(
             task="Review this answer.",
@@ -244,14 +160,39 @@ def test_full_queue_503_surfaces_the_retry_hint_when_not_retried() -> None:
     client.close()
 
     assert raised.value.status_code == 503
-    assert raised.value.retry_after == 5.0
-    assert raised.value.retry_after_seconds == 5
-    assert raised.value.reason == "global_saturation"
+    assert raised.value.retry_after == 30.0
+    assert raised.value.retry_after_seconds == 30
+    assert raised.value.reason is None
+    assert raised.value.next_action is None
     assert raised.value.retryable is True
 
 
+def test_an_error_next_action_is_not_length_capped() -> None:
+    long_action = "read the documentation and retry " * 20  # the Backend sends an unbounded string
+    body = {
+        "error": {
+            "code": "invalid_request",
+            "message": "Public Run request failed.",
+            "retryable": False,
+            "reason": None,
+            "next_action": long_action,
+        },
+        "request_id": "req_00000000000000000000000000000000",
+    }
+    client = _client(lambda request: httpx.Response(400, json=body), max_retries=0)
+    with pytest.raises(ZentureAPIError) as raised:
+        client.runs.run(
+            task="Review this answer.",
+            artifact={"type": "text", "value": "Selected answer"},
+            idempotency_key=KEY,
+        )
+    client.close()
+
+    assert raised.value.next_action == long_action
+
+
 def test_events_arrive_typed_from_queued_to_billing_settled() -> None:
-    client = _client(lambda request: _sse(*_story()))
+    client = _client(lambda request: sse(*story()))
 
     events = _events(client)
     client.close()
@@ -273,6 +214,9 @@ def test_events_arrive_typed_from_queued_to_billing_settled() -> None:
     analyze = [event.progress for event in events if event.step == "analyze"]
     assert [(p.done, p.total) for p in analyze if p is not None] == [(0, 2), (1, 2), (2, 2)]
     assert all(event.progress is None for event in events if event.step != "analyze")
+    assert [event.progress_percent for event in events] == [
+        None, None, 10, 10, 50, 90, 95, None, None,
+    ]  # fmt: skip
     sequences = [event.sequence for event in events]
     assert sequences == sorted(set(sequences))
     assert events[-1].is_billing_settled
@@ -280,7 +224,7 @@ def test_events_arrive_typed_from_queued_to_billing_settled() -> None:
 
 
 def test_step_labels_follow_the_language() -> None:
-    client = _client(lambda request: _sse(*_story()))
+    client = _client(lambda request: sse(*story()))
     events = _events(client)
     client.close()
     analyze = events[4]
@@ -296,14 +240,14 @@ def test_step_labels_follow_the_language() -> None:
 
 
 def test_reconnect_resumes_from_the_last_cursor() -> None:
-    story = _story()
+    frames = story()
     requests: list[httpx.Request] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         requests.append(request)
         if len(requests) == 1:
-            return _sse(*story[:4])  # the connection ends before a terminal event
-        return _sse(*story[4:])
+            return sse(*frames[:4])  # the connection ends before a terminal event
+        return sse(*frames[4:])
 
     client = _client(handler)
     events = _reconnecting_events(client)
@@ -311,56 +255,58 @@ def test_reconnect_resumes_from_the_last_cursor() -> None:
 
     assert "last-event-id" not in requests[0].headers
     sent_cursors = [r.headers.get("last-event-id") for r in requests]
-    assert sent_cursors == [None, story[3]["event_cursor"]]
-    assert [event.event_id for event in events] == [frame["event_id"] for frame in story]
+    assert sent_cursors == [None, frames[3]["event_cursor"]]
+    assert [event.event_id for event in events] == [item["event_id"] for item in frames]
 
 
 def test_trimmed_cursor_restart_from_head_delivers_each_event_once_and_the_terminal_above() -> None:
-    story = _story()
+    frames = story()
     requests: list[httpx.Request] = []
     # After the reset the Backend replays what is still in the stream (same stream ids, so same event_ids)
-    # and synthesizes the terminal and billing events above every sequence sent on the first connection.
-    synthesized_terminal = _frame(
-        20, "completed", "run.status.completed", ms=900, sequence=(BASE_MS + 900) * 1000
-    )
-    synthesized_billing = _frame(
-        21, "completed", "run.billing.settled", ms=901, sequence=(BASE_MS + 901) * 1000
-    )
+    # and synthesizes the terminal and billing events (`reconciled-*`, cursor = last stream id read) above every
+    # sequence sent so far. A second reset replays the same stream again and synthesizes the same ids again.
+    last_stream_id = str(frames[5]["event_id"])
+    above = int(str(frames[5]["sequence"])) + 1
+    terminal = synthesized("terminal", sequence=above, last_stream_id=last_stream_id)
+    billing = synthesized("billing", sequence=above + 1, last_stream_id=last_stream_id)
 
     def handler(request: httpx.Request) -> httpx.Response:
         requests.append(request)
         if len(requests) == 1:
-            return _sse(*story[:6])
-        return _sse(*story[3:6], synthesized_terminal, synthesized_billing)
+            return sse(*frames[:6])
+        if len(requests) == 2:
+            return sse(*frames[3:6])  # first reset: only the replay, the connection drops again
+        return sse(*frames[3:6], terminal, billing)  # second reset: replay and synthesized tail
 
     client = _client(handler)
     events = _reconnecting_events(client)
     client.close()
 
     assert [event.event_id for event in events] == [
-        *(frame["event_id"] for frame in story[:6]),
-        synthesized_terminal["event_id"],
-        synthesized_billing["event_id"],
+        *(item["event_id"] for item in frames[:6]),
+        "reconciled-completed",
+        "reconciled-billing-settled",
     ]
     sequences = [event.sequence for event in events]
     assert sequences == sorted(set(sequences))
     assert events[-2].status == "completed"
     assert events[-1].is_billing_settled
+    assert events[-1].event_cursor.startswith(f"v2.{last_stream_id}.")
 
 
 def test_a_replayed_event_below_the_last_sequence_is_dropped_even_with_a_new_event_id() -> None:
-    story = _story()
+    frames = story()
     requests: list[httpx.Request] = []
-    old_sequence = int(str(story[4]["sequence"]))
-    old_sequence_new_id = _frame(
+    old_sequence = int(str(frames[4]["sequence"]))
+    old_sequence_new_id = frame(
         40, "running", "run.step.analyze", progress=(1, 2), sequence=old_sequence
     )
 
     def handler(request: httpx.Request) -> httpx.Response:
         requests.append(request)
         if len(requests) == 1:
-            return _sse(*story[:6])
-        return _sse(old_sequence_new_id, *story[6:])
+            return sse(*frames[:6])
+        return sse(old_sequence_new_id, *frames[6:])
 
     client = _client(handler)
     events = _reconnecting_events(client)
@@ -375,9 +321,9 @@ def test_a_replayed_event_below_the_last_sequence_is_dropped_even_with_a_new_eve
 
 
 def test_events_after_the_terminal_other_than_billing_are_not_delivered() -> None:
-    story = _story()
-    late_step = _frame(30, "running", "run.step.analyze", progress=(2, 2))
-    client = _client(lambda request: _sse(*story[:8], late_step, story[8]))
+    frames = story()
+    late_step = frame(30, "running", "run.step.analyze", progress=(2, 2))
+    client = _client(lambda request: sse(*frames[:8], late_step, frames[8]))
 
     events = _events(client)
     client.close()
@@ -393,9 +339,7 @@ def test_events_after_the_terminal_other_than_billing_are_not_delivered() -> Non
 async def test_async_events_arrive_typed_through_billing_settled() -> None:
     client = AsyncZentureClient(
         api_key=API_KEY,
-        http_client=httpx.AsyncClient(
-            transport=httpx.MockTransport(lambda request: _sse(*_story()))
-        ),
+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(lambda request: sse(*story()))),
     )
     events = [
         event
@@ -407,6 +351,38 @@ async def test_async_events_arrive_typed_through_billing_settled() -> None:
     assert [event.step for event in events if event.step == "analyze"] == ["analyze"] * 3
     assert events[-1].is_billing_settled
     assert events[4].label("de") == "Antwort wird geprüft (1/2)"
+
+
+@pytest.mark.asyncio
+async def test_async_trimmed_cursor_restart_delivers_each_event_once_then_ends() -> None:
+    frames = story()
+    requests: list[httpx.Request] = []
+    last_stream_id = str(frames[5]["event_id"])
+    above = int(str(frames[5]["sequence"])) + 1
+    terminal = synthesized("terminal", sequence=above, last_stream_id=last_stream_id)
+    billing = synthesized("billing", sequence=above + 1, last_stream_id=last_stream_id)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        if len(requests) == 1:
+            return sse(*frames[:6])
+        if len(requests) == 2:
+            return sse(*frames[3:6])
+        return sse(*frames[3:6], terminal, billing)
+
+    client = AsyncZentureClient(
+        api_key=API_KEY, http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    )
+    listened = client.runs.iter_events(RUN_ID, timeout=120, initial_interval=0.0, max_interval=0.0)
+    events = [event async for event in listened if isinstance(event, PublicRunEvent)]
+    await client.aclose()
+
+    assert [event.event_id for event in events] == [
+        *(item["event_id"] for item in frames[:6]),
+        "reconciled-completed",
+        "reconciled-billing-settled",
+    ]
+    assert len(requests) == 3  # nothing is re-opened after billing.settled
 
 
 def test_run_read_has_no_criteria_or_statements() -> None:

@@ -79,6 +79,9 @@ _SYNC_STREAM_HEARTBEAT_INTERVAL = 15.0
 _ASYNC_STREAM_STOP_POLL_INTERVAL = 0.25
 _ASYNC_STREAM_HEARTBEAT_INTERVAL = 15.0
 _MIN_STREAM_CHECKPOINT_BACKOFF = 0.01
+# After the terminal event the stream is held at most this long (seconds, clamped by the caller's timeout)
+# for billing.settled; then the iterator ends cleanly.
+_POST_TERMINAL_GRACE = 60.0
 _MAX_ARTIFACT_BYTES = 10 * 1024 * 1024
 ARTIFACT_CHUNK_SIZE = 64 * 1024
 _RUN_ID_RE = re.compile(r"^run_[A-Za-z0-9_-]{3,128}$")
@@ -125,6 +128,7 @@ class RunEventStreamState:
     last_event_sequence: int | None = None
     no_progress_cycles: int = 0
     terminal_seen: bool = False
+    post_terminal_end: float | None = None
     reconnect_interval: float = field(init=False)
 
     def __post_init__(self) -> None:
@@ -161,13 +165,41 @@ class RunEventStreamState:
         self._remember_event_id(message.event_id)
         return True, False
 
-    def follow_after_terminal(self, message: PublicRunStreamMessage) -> bool:
-        """Whether to keep reading after this terminal message: only billing.settled can still follow."""
+    def follow_after_terminal(
+        self, message: PublicRunStreamMessage, *, deadline: float | None
+    ) -> bool:
+        """Whether to keep reading after this terminal message: only billing.settled can still follow.
+
+        The wait for it is bounded by the grace window and the caller's deadline.
+        """
 
         if isinstance(message, PublicRunEvent) and not message.is_billing_settled:
             self.terminal_seen = True
+            end = time.monotonic() + _POST_TERMINAL_GRACE
+            self.post_terminal_end = end if deadline is None else min(end, deadline)
             return True
         return False
+
+    def post_terminal_over(self, stop: Any) -> bool:
+        """Whether the wait for billing.settled is over: grace or deadline reached, or the caller stopped."""
+
+        if self.post_terminal_end is None:
+            return False
+        return time.monotonic() >= self.post_terminal_end or (callable(stop) and bool(stop()))
+
+    def post_terminal_read_timeout(self, timeout: float | None) -> float | None:
+        """A read timeout that does not outlast the grace window once the terminal event was seen."""
+
+        if self.post_terminal_end is None:
+            return timeout
+        remaining = self.post_terminal_remaining()
+        return remaining if timeout is None else min(timeout, remaining)
+
+    def post_terminal_remaining(self) -> float:
+        """Seconds of the grace window left (at least a small positive value); only after the terminal event."""
+
+        assert self.post_terminal_end is not None
+        return max(self.post_terminal_end - time.monotonic(), _MIN_STREAM_CHECKPOINT_BACKOFF)
 
     def _remember_event_id(self, event_id: str) -> None:
         self.seen_event_ids[event_id] = None
@@ -491,7 +523,7 @@ class RunsResource:
         """Read one owned Run and return PublicRunResponse directly.
 
         run_id is the identifier from run/create/list. view="summary" is the default
-        for progress; view="full" adds criteria and per-statement assessments.
+        for progress; view="full" is the complete read (the Run read has no criteria or statements).
         Terminal Runs carry acceptance_decision, reason, next_action, hint and findings. Invalid ID/view raises ValueError; malformed or
         foreign-ID responses raise ZentureResponseError; API errors are typed.
         _timeout is reserved for the client polling budget; ordinary callers omit it.
@@ -554,9 +586,13 @@ class RunsResource:
         that stops local listening, never the Run itself.
 
         Yields PublicRunStreamMessage variants; inspect each variant before reading
-        its fields. Terminal events end the iterator. Stop/timeout raise
-        ZenturePollingStoppedError/ZenturePollingTimeoutError; malformed streams
-        raise ZentureResponseError. See docs/run-guide.md for replay versus streaming.
+        its fields. After the terminal event the iterator waits for run.billing.settled
+        (delivered with or without stop) at most about 60 seconds, clamped by timeout,
+        then ends cleanly; so do stop() returning True and a silent stream after the
+        terminal event. A transport or API error after it is raised. Before the terminal
+        event stop/timeout raise ZenturePollingStoppedError/ZenturePollingTimeoutError;
+        malformed streams raise ZentureResponseError. See docs/run-guide.md for replay
+        versus streaming.
         """
 
         validate_run_id(run_id)
@@ -572,14 +608,19 @@ class RunsResource:
         final_window_reconfigured = False
 
         while True:
+            if state.post_terminal_over(stop):
+                return
             _raise_if_stream_stopped(run_id=run_id, deadline=deadline, stop=stop)
             headers = {"Accept": "text/event-stream"}
             if state.cursor is not None:
                 headers["Last-Event-ID"] = state.cursor
             progressed = False
             checkpoint = False
+            silent_after_terminal = False
             try:
-                stream_timeout = _sync_stream_timeout(run_id=run_id, deadline=deadline, stop=stop)
+                stream_timeout = state.post_terminal_read_timeout(
+                    _sync_stream_timeout(run_id=run_id, deadline=deadline, stop=stop)
+                )
                 with self._transport.stream(
                     "GET",
                     f"/runs/{path_segment(run_id)}/events/stream",
@@ -587,13 +628,15 @@ class RunsResource:
                     timeout=stream_timeout,
                 ) as response:
                     for message in parse_sse_events(response.iter_lines(), expected_run_id=run_id):
+                        if state.post_terminal_over(stop):
+                            return
                         emit, message_progressed = state.accept(message)
                         progressed = progressed or message_progressed
                         if not emit:
                             continue
                         yield message
                         if is_terminal_stream_message(message):
-                            if not state.follow_after_terminal(message):
+                            if not state.follow_after_terminal(message, deadline=deadline):
                                 return
                             continue
                         _raise_if_stream_stopped(run_id=run_id, deadline=deadline, stop=stop)
@@ -612,14 +655,20 @@ class RunsResource:
                             return
             except (ZentureAPIError, ZentureTransportError) as exc:
                 if state.terminal_seen:
-                    return
-                if not is_retryable_stream_error(exc):
-                    raise
-                checkpoint = is_stream_read_timeout(exc) and (
-                    deadline is not None or callable(stop)
-                )
+                    # Only silence ends the wait for billing.settled; a real error is the caller's.
+                    if not is_stream_read_timeout(exc):
+                        raise
+                    silent_after_terminal = True
+                else:
+                    if not is_retryable_stream_error(exc):
+                        raise
+                    checkpoint = is_stream_read_timeout(exc) and (
+                        deadline is not None or callable(stop)
+                    )
 
             if state.terminal_seen:
+                if silent_after_terminal:
+                    continue  # re-open from the cursor while the grace lasts; the loop top ends it
                 return
             _raise_if_stream_stopped(run_id=run_id, deadline=deadline, stop=stop)
             state.finish_stream(progressed=progressed, checkpoint=checkpoint)
@@ -654,7 +703,7 @@ class RunsResource:
 
         Returns terminal states including failed/cancelled/expired/budget_exhausted,
         not just completed. billing.status may be pending: re-read with get() for
-        the final amount; get(view="full") adds criteria and statements; check
+        the final amount; get(view="full") is the complete read; check
         acceptance_decision, reason and findings. Timeout/stop raise
         ZenturePollingTimeoutError/ZenturePollingStoppedError with the Run ID in
         operation_id; retain it and read the same Run later. Never start a replacement.

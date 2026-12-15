@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, cast, get_args
 
 import pytest
+from _retired_in_model import RETIRED_IN_MODEL, assert_still_in_artifact
 
 from zenture._contract.models import PublicRunEvent
 from zenture._contract.run_read import (
@@ -41,9 +42,6 @@ RUN_READ_MODELS: dict[str, Any] = {
     "PublicRunChanges": PublicRunChanges,
     "PublicRunResolvedFinding": PublicRunResolvedFinding,
 }
-# The Run read dropped criteria and statements; the bundled OpenAPI artifact still lists them until it is
-# regenerated from the Backend, so they are the only properties allowed to exist in the artifact alone.
-RETIRED_IN_MODEL: dict[str, set[str]] = {"PublicRunResponse": {"criteria", "statements"}}
 
 
 def _schemas() -> dict[str, Any]:
@@ -86,6 +84,7 @@ def _model_enums(annotation: Any) -> set[Any]:
 
 @pytest.mark.parametrize("name", sorted(RUN_READ_MODELS))
 def test_run_read_model_fields_and_required_equal_the_openapi_schema(name: str) -> None:
+    assert_still_in_artifact(_schemas())
     schema = _schemas()[name]
     model = RUN_READ_MODELS[name]
     assert set(model.model_fields) == set(schema["properties"]) - RETIRED_IN_MODEL.get(name, set())

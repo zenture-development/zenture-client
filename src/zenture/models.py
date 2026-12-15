@@ -24,7 +24,7 @@ class ForwardCompatibleError(SDKBaseModel):
     retryable: bool = False
     retry_after_seconds: int | None = Field(default=None, ge=1, le=3600)
     reason: str | None = Field(default=None, max_length=128)
-    next_action: str | None = Field(default=None, max_length=256)
+    next_action: str | None = None
 
     @field_validator("issues", mode="before")
     @classmethod
