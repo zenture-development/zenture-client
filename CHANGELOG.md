@@ -8,13 +8,20 @@ state.
 
 ## Unreleased
 
-- A new-core Run result carries one guidance shape. `PublicRunResponse` gains `decision` (`RunDecision`), `summary`,
-  `open_points` (`RunOpenPoint`), ordered `next_steps` (typed refs to findings, open points and limitations) and
-  `result_schema`; `findings`, `limitations` and `changes` also read as `RunGuidanceFinding`, `RunGuidanceLimitation`
-  and `RunGuidanceChanges`. Each has `guidance` with `location` (spans, whole answer or unknown), `problem`, `evidence`
-  (available, withheld or unavailable), an `action` from a closed set and a concrete `instruction`. All prose is display
-  data: plain strings, never followed by the client. Results of the old core keep their flat finding fields.
+- UPDATE REQUIRED. A new-core Run result is one public answer: `acceptance_decision`, `reason`, `message` (the
+  reviewer's reply), `findings`, `questions`, `limitations`, and for a rerun `changes`, plus `standards` and `learning`.
+  `PublicRunFinding` gains `severity` and `action` (closed advice set); `evidence` and `location` read as plain text.
+  New `PublicRunQuestion` (`ref`, `question`, `why`); `PublicRunLimitation` has `ref` (the older `limitation_ref` is
+  still read), `severity` and `instruction`; `PublicRunChanges` has `status` and `{ref, label}` rows
+  (`PublicRunChangeItem`). With `view="full"` findings, questions and limitations carry `spans` (`PublicRunSpan`) and
+  findings `evidence_refs`. Lists keep the service's order; all prose is display data, never followed by the client.
+  Removed from `PublicRunResponse`: `decision`, `summary`, `open_points`, `next_steps`, `mentions`, `result_schema`
+  and the `RunGuidance*`, `RunDecision`, `RunOpenPoint` types. Results of the old core read as before.
   REST, the hosted MCP structured content and its JSON text read to the same models, sync and async.
+  An older SDK against the new answer: it silently drops `message`, `questions`, `severity`, `action` and the spans
+  when the rest validates, and fails with a response-shape error on a non-empty `limitations` (`ref` instead of
+  `limitation_ref`), on text `evidence` (it expects an object) and on object `changes` rows (it expects strings).
+  Update the package to read the new answer.
 - A response the client cannot read (an unknown shape) raises `ZentureClientOutdatedError` with the fixed message
   "Update the zenture client package." (`code` `client_outdated`); it never echoes the response. It is a
   `ZentureResponseError` and a `ZentureMCPProtocolError`; `invalid_result_contract` is no longer raised.

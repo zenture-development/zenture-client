@@ -30,7 +30,7 @@ def test_two_limitations_keep_the_engines_order() -> None:
     run = _read(limitations=LIMITATIONS)
 
     assert [
-        (item.limitation_ref, item.summary)
+        (item.ref, item.summary)
         for item in run.limitations
         if isinstance(item, PublicRunLimitation)
     ] == [(item["limitation_ref"], item["summary"]) for item in LIMITATIONS]

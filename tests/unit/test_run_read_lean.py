@@ -7,7 +7,11 @@ import pytest
 from pydantic import ValidationError
 
 from zenture import ZentureClient
-from zenture._contract import PublicRunFinding, PublicRunResolvedFinding, PublicRunResponse
+from zenture._contract import (
+    PublicRunEvidence,
+    PublicRunResolvedFinding,
+    PublicRunResponse,
+)
 
 RUN_ID = "run_33333333333343338333333333333333"
 STANDARD_ID = "11111111-1111-4111-8111-111111111111"
@@ -58,15 +62,15 @@ def test_a_terminal_run_exposes_the_lean_verdict_fields() -> None:
         "Source the revenue figure or remove it.",
     )
     assert run.findings is not None
-    web, file = (finding for finding in run.findings if isinstance(finding, PublicRunFinding))
+    web, file = run.findings
     assert (web.category, web.proven, web.fix) == (
         "unsupported",
         True,
         "State 3.1 million or cite a source.",
     )
-    assert web.evidence is not None
+    assert isinstance(web.evidence, PublicRunEvidence)
     assert web.evidence.url == "https://example.org/report"
-    assert file.evidence is not None
+    assert isinstance(file.evidence, PublicRunEvidence)
     assert file.evidence.untrusted_file_text is True
     assert file.evidence.url is None
     assert run.billing is not None
