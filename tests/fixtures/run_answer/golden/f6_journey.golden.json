@@ -476,7 +476,7 @@
     "questions": [
      {
       "ref": "open_point:q1",
-      "question": "Ask the user whether the fee is per month or per year.",
+      "question": "Is the fee meant per month or per year?",
       "why": "The task does not say whether the fee is per month or per year."
      }
     ],
@@ -497,7 +497,7 @@
        }
       ],
       "ref": "open_point:q1",
-      "question": "Ask the user whether the fee is per month or per year.",
+      "question": "Is the fee meant per month or per year?",
       "why": "The task does not say whether the fee is per month or per year."
      }
     ],
@@ -514,7 +514,7 @@
     "questions": [
      {
       "ref": "open_point:miss-1",
-      "question": "Supply the passage on notice periods from that source, or narrow the claim.",
+      "question": "Please supply the passage on notice periods from that source, or narrow the claim.",
       "why": "The cited source for the notice period could not be read."
      }
     ],
@@ -528,7 +528,7 @@
     "questions": [
      {
       "ref": "open_point:miss-1",
-      "question": "Supply the passage on notice periods from that source, or narrow the claim.",
+      "question": "Please supply the passage on notice periods from that source, or narrow the claim.",
       "why": "The cited source for the notice period could not be read."
      }
     ],

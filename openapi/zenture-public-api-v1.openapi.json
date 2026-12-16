@@ -1355,7 +1355,7 @@
               }
             ],
             "default": null,
-            "description": "The problem text of the finding; absent when the earlier Run's text is not available.",
+            "description": "A short safe label: the problem of the current finding for an open or new item; for a resolved item the label stored with the comparison (never a quote of the earlier Run).",
             "title": "Label"
           },
           "ref": {
@@ -2757,21 +2757,18 @@
           "findings": {
             "anyOf": [
               {
-                "anyOf": [
-                  {
-                    "items": {
-                      "$ref": "#/components/schemas/PublicRunFinding"
-                    },
-                    "type": "array"
-                  },
-                  {
-                    "items": {
-                      "$ref": "#/components/schemas/PublicGuidanceFinding"
-                    },
-                    "type": "array"
-                  }
-                ],
-                "maxLength": 128
+                "items": {
+                  "$ref": "#/components/schemas/PublicRunFinding"
+                },
+                "maxItems": 128,
+                "type": "array"
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicGuidanceFinding"
+                },
+                "maxItems": 128,
+                "type": "array"
               },
               {
                 "type": "null"
@@ -2839,18 +2836,19 @@
                 "items": {
                   "$ref": "#/components/schemas/PublicRunLimitation"
                 },
+                "maxItems": 64,
                 "type": "array"
               },
               {
                 "items": {
                   "$ref": "#/components/schemas/PublicGuidanceLimitation"
                 },
+                "maxItems": 64,
                 "type": "array"
               }
             ],
             "default": [],
             "description": "What was not checked or covered; always present, empty when nothing was left out.",
-            "maxLength": 64,
             "title": "Limitations"
           },
           "questions": {
@@ -3041,21 +3039,18 @@
           "findings": {
             "anyOf": [
               {
-                "anyOf": [
-                  {
-                    "items": {
-                      "$ref": "#/components/schemas/PublicRunFinding"
-                    },
-                    "type": "array"
-                  },
-                  {
-                    "items": {
-                      "$ref": "#/components/schemas/PublicGuidanceFinding"
-                    },
-                    "type": "array"
-                  }
-                ],
-                "maxLength": 128
+                "items": {
+                  "$ref": "#/components/schemas/PublicRunFinding"
+                },
+                "maxItems": 128,
+                "type": "array"
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicGuidanceFinding"
+                },
+                "maxItems": 128,
+                "type": "array"
               },
               {
                 "type": "null"
@@ -3123,18 +3118,19 @@
                 "items": {
                   "$ref": "#/components/schemas/PublicRunLimitation"
                 },
+                "maxItems": 64,
                 "type": "array"
               },
               {
                 "items": {
                   "$ref": "#/components/schemas/PublicGuidanceLimitation"
                 },
+                "maxItems": 64,
                 "type": "array"
               }
             ],
             "default": [],
             "description": "What was not checked or covered; always present, empty when nothing was left out.",
-            "maxLength": 64,
             "title": "Limitations"
           },
           "questions": {
