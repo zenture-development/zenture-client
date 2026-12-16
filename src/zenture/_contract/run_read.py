@@ -119,7 +119,7 @@ class PublicRunFinding(RunResponseModel):
     severity: Severity | None = None
     action: Action | None = None
     location: str | None = Field(default=None, min_length=1, max_length=256)
-    evidence: PublicRunEvidence | Annotated[str, Field(min_length=1, max_length=512)] | None = None
+    evidence: PublicRunEvidence | Annotated[str, Field(min_length=1, max_length=1000)] | None = None
     fix: str | None = Field(default=None, min_length=1, max_length=512)
     spans: tuple[PublicRunSpan, ...] | None = Field(default=None, max_length=3)
     evidence_refs: tuple[PublicRunEvidenceRef, ...] | None = Field(default=None, max_length=8)
@@ -137,8 +137,9 @@ class PublicRunQuestion(RunResponseModel):
     question: str = Field(min_length=1, max_length=512)
     why: str = Field(min_length=1, max_length=512)
     spans: tuple[PublicRunSpan, ...] | None = Field(default=None, max_length=3)
+    evidence_refs: tuple[PublicRunEvidenceRef, ...] | None = Field(default=None, max_length=8)
 
-    @field_validator("spans", mode="before")
+    @field_validator("spans", "evidence_refs", mode="before")
     @classmethod
     def _lists(cls, value: object) -> object:
         return coerce_tuple(value)
@@ -175,18 +176,19 @@ class PublicRunLimitation(RunResponseModel):
     severity: Severity | None = None
     instruction: str | None = Field(default=None, min_length=1, max_length=512)
     spans: tuple[PublicRunSpan, ...] | None = Field(default=None, max_length=3)
+    evidence_refs: tuple[PublicRunEvidenceRef, ...] | None = Field(default=None, max_length=8)
 
-    @field_validator("spans", mode="before")
+    @field_validator("spans", "evidence_refs", mode="before")
     @classmethod
     def _lists(cls, value: object) -> object:
         return coerce_tuple(value)
 
 
 class PublicRunChangeItem(RunResponseModel):
-    """A finding of a rerun comparison: its ref and a short label."""
+    """A finding of a rerun comparison: its ref and a short label (absent when the earlier Run's text is not available)."""
 
     ref: str = Field(pattern=_ITEM_REF)
-    label: str = Field(min_length=1, max_length=256)
+    label: str | None = Field(default=None, min_length=1, max_length=256)
 
 
 class PublicRunResolvedFinding(RunResponseModel):
@@ -213,6 +215,39 @@ class PublicRunChanges(RunResponseModel):
         return coerce_tuple(value)
 
 
+class PublicRunCitationCoverage(RunResponseModel):
+    """How far the cited web sources were checked: counts, open obligations by closed reason, limitation groups."""
+
+    occurrences_total: int = Field(ge=0, le=100_000)
+    occurrences_open: int = Field(ge=0, le=100_000)
+    obligations_total: int = Field(ge=0, le=100_000)
+    obligations_closed: int = Field(ge=0, le=100_000)
+    obligations_open_by_reason: dict[str, int]
+    groups: tuple[dict[str, object], ...] = Field(max_length=64)
+
+    @field_validator("groups", mode="before")
+    @classmethod
+    def _lists(cls, value: object) -> object:
+        return coerce_tuple(value)
+
+
+class PublicRunCitationCoverageBlock(RunResponseModel):
+    """Present only when the Run checked cited web sources."""
+
+    citations: PublicRunCitationCoverage
+
+
+class PublicRunLegalNotice(RunResponseModel):
+    """The owner has not accepted the current terms and privacy policy; the Run is not affected."""
+
+    code: Literal["legal_acceptance_pending"] = "legal_acceptance_pending"
+    accept_url: str = Field(
+        min_length=1, max_length=512, pattern="^https?://[^\\x00-\\x20\\x7f<>\"']+$"
+    )
+    terms_version: str = Field(min_length=1, max_length=64)
+    privacy_version: str = Field(min_length=1, max_length=64)
+
+
 class PublicRunResponse(RunResponseModel):
     """Summary of a Run: terminal runs carry the verdict, non-terminal ones `next_action` and a hint."""
 
@@ -223,7 +258,9 @@ class PublicRunResponse(RunResponseModel):
     next_action: str | None = Field(default=None, max_length=256)
     hint: str | None = Field(default=None, min_length=1, max_length=1000)
     # The reviewer's reply (plain display text) on a new-core result.
-    message: str | None = Field(default=None, min_length=1, max_length=600)
+    message: str | None = Field(
+        default=None, min_length=1, max_length=600, pattern=r"^[^\x00-\x1f<>]+$"
+    )
     findings: tuple[PublicRunFinding, ...] | None = Field(default=None, max_length=128)
     questions: tuple[PublicRunQuestion, ...] = Field(default=(), max_length=32)
     billing: PublicRunBilling | None = None
@@ -232,6 +269,8 @@ class PublicRunResponse(RunResponseModel):
     learning: PublicRunLearning | None = None
     eta_seconds: int | None = Field(default=None, ge=0, le=86_400)
     changes: PublicRunChanges | None = None
+    coverage: PublicRunCitationCoverageBlock | None = None
+    legal_notice: PublicRunLegalNotice | None = None
 
     @field_validator("status", mode="before")
     @classmethod

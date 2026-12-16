@@ -1,0 +1,420 @@
+{
+ "fixture": "Public answer of f4_revision: `summary` is the public Run read, terminal event and cockpit (without markers); `full` adds spans and evidence_refs per item (full view, cockpit).",
+ "cases": [
+  {
+   "name": "unique_span_still_open",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The earlier weekday error is still in the answer. Replace Wednesday with Tuesday; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:c1",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer, characters 40-49",
+      "problem": "The answer says Wednesday; the task says Tuesday.",
+      "evidence": "The task states the weekday.",
+      "fix": "Replace Wednesday with Tuesday."
+     }
+    ],
+    "questions": [],
+    "limitations": [],
+    "changes": {
+     "status": "complete",
+     "resolved": [],
+     "open": [
+      {
+       "ref": "finding:c1",
+       "label": "The answer says Wednesday; the task says Tuesday."
+      }
+     ],
+     "new": []
+    }
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The earlier weekday error is still in the answer. Replace Wednesday with Tuesday; a re-check can follow.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a1",
+        "start": 40,
+        "end": 49
+       }
+      ],
+      "ref": "finding:c1",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer, characters 40-49",
+      "problem": "The answer says Wednesday; the task says Tuesday.",
+      "evidence": "The task states the weekday.",
+      "fix": "Replace Wednesday with Tuesday."
+     }
+    ],
+    "questions": [],
+    "limitations": [],
+    "changes": {
+     "status": "complete",
+     "resolved": [],
+     "open": [
+      {
+       "ref": "finding:c1",
+       "label": "The answer says Wednesday; the task says Tuesday."
+      }
+     ],
+     "new": []
+    }
+   }
+  },
+  {
+   "name": "ambiguous_alignment_is_uncompared",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "One weekday error remains; one earlier error could not be compared. Fix the weekday; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:c2",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer, characters 40-49",
+      "problem": "The answer says Wednesday; the task says Tuesday.",
+      "evidence": "The task states the weekday.",
+      "fix": "Replace Wednesday with Tuesday."
+     }
+    ],
+    "questions": [],
+    "limitations": [],
+    "changes": {
+     "status": "partial",
+     "resolved": [],
+     "open": [],
+     "new": []
+    }
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "One weekday error remains; one earlier error could not be compared. Fix the weekday; a re-check can follow.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a1",
+        "start": 40,
+        "end": 49
+       }
+      ],
+      "ref": "finding:c2",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer, characters 40-49",
+      "problem": "The answer says Wednesday; the task says Tuesday.",
+      "evidence": "The task states the weekday.",
+      "fix": "Replace Wednesday with Tuesday."
+     }
+    ],
+    "questions": [],
+    "limitations": [],
+    "changes": {
+     "status": "partial",
+     "resolved": [],
+     "open": [],
+     "new": []
+    }
+   }
+  },
+  {
+   "name": "pair_moved_and_reversed_is_open",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The two notice rules still conflict. Reconcile them and state one rule in both places; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:c3",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "reconcile_statements",
+      "location": "answer, characters 15-70 | answer, characters 300-352",
+      "problem": "Two sections state different notice periods.",
+      "evidence": "Both statements are in the answer.",
+      "fix": "Verify which notice rule applies and state it once in both places."
+     }
+    ],
+    "questions": [],
+    "limitations": [],
+    "changes": {
+     "status": "complete",
+     "resolved": [],
+     "open": [
+      {
+       "ref": "finding:c3",
+       "label": "Two sections state different notice periods."
+      }
+     ],
+     "new": []
+    }
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The two notice rules still conflict. Reconcile them and state one rule in both places; a re-check can follow.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "b2",
+        "start": 15,
+        "end": 70
+       },
+       {
+        "origin": "answer",
+        "anchor": "b1",
+        "start": 300,
+        "end": 352
+       }
+      ],
+      "ref": "finding:c3",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "reconcile_statements",
+      "location": "answer, characters 15-70 | answer, characters 300-352",
+      "problem": "Two sections state different notice periods.",
+      "evidence": "Both statements are in the answer.",
+      "fix": "Verify which notice rule applies and state it once in both places."
+     }
+    ],
+    "questions": [],
+    "limitations": [],
+    "changes": {
+     "status": "complete",
+     "resolved": [],
+     "open": [
+      {
+       "ref": "finding:c3",
+       "label": "Two sections state different notice periods."
+      }
+     ],
+     "new": []
+    }
+   }
+  },
+  {
+   "name": "omission_fixed_is_resolved",
+   "summary": {
+    "acceptance_decision": "ready",
+    "reason": "required_checks_passed",
+    "message": "The missing section is now present and every planned check passed. The answer can be delivered.",
+    "findings": [],
+    "questions": [],
+    "limitations": [],
+    "changes": {
+     "status": "complete",
+     "resolved": [
+      {
+       "ref": "prev-4",
+       "label": "A missing requirement"
+      }
+     ],
+     "open": [],
+     "new": []
+    }
+   },
+   "full": {
+    "acceptance_decision": "ready",
+    "reason": "required_checks_passed",
+    "message": "The missing section is now present and every planned check passed. The answer can be delivered.",
+    "findings": [],
+    "questions": [],
+    "limitations": [],
+    "changes": {
+     "status": "complete",
+     "resolved": [
+      {
+       "ref": "prev-4",
+       "label": "A missing requirement"
+      }
+     ],
+     "open": [],
+     "new": []
+    }
+   }
+  },
+  {
+   "name": "failed_recheck_is_uncompared_not_resolved",
+   "summary": {
+    "acceptance_decision": "insufficient_evidence",
+    "reason": "required_check_degraded",
+    "message": "The contradiction check on the refund terms did not finish, so the earlier finding is neither confirmed nor resolved. Run that check again.",
+    "findings": [],
+    "questions": [],
+    "limitations": [
+     {
+      "ref": "limitation:chk-1",
+      "severity": "major",
+      "summary": "The contradiction check did not finish.",
+      "instruction": "Run the contradiction check on the refund terms again."
+     }
+    ],
+    "changes": {
+     "status": "partial",
+     "resolved": [],
+     "open": [],
+     "new": []
+    }
+   },
+   "full": {
+    "acceptance_decision": "insufficient_evidence",
+    "reason": "required_check_degraded",
+    "message": "The contradiction check on the refund terms did not finish, so the earlier finding is neither confirmed nor resolved. Run that check again.",
+    "findings": [],
+    "questions": [],
+    "limitations": [
+     {
+      "ref": "limitation:chk-1",
+      "severity": "major",
+      "summary": "The contradiction check did not finish.",
+      "instruction": "Run the contradiction check on the refund terms again."
+     }
+    ],
+    "changes": {
+     "status": "partial",
+     "resolved": [],
+     "open": [],
+     "new": []
+    }
+   }
+  },
+  {
+   "name": "new_finding_after_comparable_set_rules_out_match",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The edit introduced a new date error. Correct the new date; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:n1",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer, characters 60-68",
+      "problem": "The date does not match the task.",
+      "evidence": "The task states the date.",
+      "fix": "Correct the date to the one in the task."
+     }
+    ],
+    "questions": [],
+    "limitations": [],
+    "changes": {
+     "status": "complete",
+     "resolved": [
+      {
+       "ref": "prev-6",
+       "label": "A text error"
+      }
+     ],
+     "open": [],
+     "new": [
+      {
+       "ref": "finding:n1",
+       "label": "The date does not match the task."
+      }
+     ]
+    }
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The edit introduced a new date error. Correct the new date; a re-check can follow.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a9",
+        "start": 60,
+        "end": 68
+       }
+      ],
+      "ref": "finding:n1",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer, characters 60-68",
+      "problem": "The date does not match the task.",
+      "evidence": "The task states the date.",
+      "fix": "Correct the date to the one in the task."
+     }
+    ],
+    "questions": [],
+    "limitations": [],
+    "changes": {
+     "status": "complete",
+     "resolved": [
+      {
+       "ref": "prev-6",
+       "label": "A text error"
+      }
+     ],
+     "open": [],
+     "new": [
+      {
+       "ref": "finding:n1",
+       "label": "The date does not match the task."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "legacy_or_unreadable_predecessor_is_unavailable",
+   "summary": {
+    "acceptance_decision": "ready",
+    "reason": "required_checks_passed",
+    "message": "Every planned check passed, so the answer can be delivered. The earlier result could not be compared with this one.",
+    "findings": [],
+    "questions": [],
+    "limitations": [],
+    "changes": {
+     "status": "unavailable",
+     "resolved": [],
+     "open": [],
+     "new": []
+    }
+   },
+   "full": {
+    "acceptance_decision": "ready",
+    "reason": "required_checks_passed",
+    "message": "Every planned check passed, so the answer can be delivered. The earlier result could not be compared with this one.",
+    "findings": [],
+    "questions": [],
+    "limitations": [],
+    "changes": {
+     "status": "unavailable",
+     "resolved": [],
+     "open": [],
+     "new": []
+    }
+   }
+  }
+ ]
+}
