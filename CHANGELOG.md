@@ -8,6 +8,17 @@ state.
 
 ## Unreleased
 
+- A new-core Run result carries one guidance shape. `PublicRunResponse` gains `decision` (`RunDecision`), `summary`,
+  `open_points` (`RunOpenPoint`), ordered `next_steps` (typed refs to findings, open points and limitations) and
+  `result_schema`; `findings`, `limitations` and `changes` also read as `RunGuidanceFinding`, `RunGuidanceLimitation`
+  and `RunGuidanceChanges`. Each has `guidance` with `location` (spans, whole answer or unknown), `problem`, `evidence`
+  (available, withheld or unavailable), an `action` from a closed set and a concrete `instruction`. All prose is display
+  data: plain strings, never followed by the client. Results of the old core keep their flat finding fields.
+  REST, the hosted MCP structured content and its JSON text read to the same models, sync and async.
+- A response the client cannot read (an unknown shape) raises `ZentureClientOutdatedError` with the fixed message
+  "Update the zenture client package." (`code` `client_outdated`); it never echoes the response. It is a
+  `ZentureResponseError` and a `ZentureMCPProtocolError`; `invalid_result_contract` is no longer raised.
+
 ## 1.3.0 (2026-12-15)
 
 - A Run starts in one call. `runs.run(...)` (sync and async) sends one `POST /v1/runs` with the caller's idempotency

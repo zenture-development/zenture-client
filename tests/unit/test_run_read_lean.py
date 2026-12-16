@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from zenture import ZentureClient
-from zenture._contract import PublicRunResponse
+from zenture._contract import PublicRunFinding, PublicRunResolvedFinding, PublicRunResponse
 
 RUN_ID = "run_33333333333343338333333333333333"
 STANDARD_ID = "11111111-1111-4111-8111-111111111111"
@@ -58,7 +58,7 @@ def test_a_terminal_run_exposes_the_lean_verdict_fields() -> None:
         "Source the revenue figure or remove it.",
     )
     assert run.findings is not None
-    web, file = run.findings
+    web, file = (finding for finding in run.findings if isinstance(finding, PublicRunFinding))
     assert (web.category, web.proven, web.fix) == (
         "unsupported",
         True,
@@ -108,7 +108,11 @@ def test_a_revision_run_exposes_what_changed_about_its_predecessor_findings() ->
     )
 
     assert run.changes is not None
-    assert [(r.category, r.location) for r in run.changes.resolved] == [("calculation", "table 1")]
+    assert [
+        (r.category, r.location)
+        for r in run.changes.resolved
+        if isinstance(r, PublicRunResolvedFinding)
+    ] == [("calculation", "table 1")]
     assert (run.changes.open, run.changes.new) == (("finding:f1",), ())
     assert PublicRunResponse.model_validate(_terminal()).changes is None
 

@@ -117,7 +117,7 @@ def test_error_from_response_rejects_malformed_error_envelope() -> None:
 
     error_message = str(exc_info.value)
     assert token not in error_message
-    assert "expected schema" in error_message
+    assert error_message == "Update the zenture client package."
     assert "secret" not in error_message
     assert exc_info.value.__cause__ is None
     assert exc_info.value.__context__ is None

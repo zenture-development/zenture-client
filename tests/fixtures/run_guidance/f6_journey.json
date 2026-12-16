@@ -1,0 +1,293 @@
+{
+  "fixture": "F6 journey: frozen results per outcome, wire shape exactly as consumers receive it; reads_like = what the calling agent does next",
+  "cases": [
+    {
+      "name": "text_error",
+      "reads_like": "Replace Wednesday with Tuesday in the marked sentence, then offer a re-check.",
+      "result": {
+        "result_schema": "run.semantic_result_bundle.v1",
+        "decision": {"decision": "revise", "reason_code": "actionable_findings_present", "witness_ref": "finding:text-1"},
+        "summary": "The answer is nearly right but names the wrong weekday for the meeting.",
+        "hint": "Replace Wednesday with Tuesday in the second sentence.",
+        "findings": [{
+          "ref": "finding:text-1", "kind": "text_error", "severity": "major",
+          "guidance": {
+            "location": {"kind": "spans", "spans": [{"origin": "answer", "anchor": "a1", "start": 40, "end": 49, "excerpt": "Wednesday"}]},
+            "problem": "The answer says the meeting is on Wednesday; the task says Tuesday.",
+            "evidence": {"status": "available", "reason": "The task states the weekday.", "refs": [{"kind": "input_anchor", "ref": "t1", "provenance": "task", "excerpt": "meeting on Tuesday"}]},
+            "action": "edit_text", "instruction": "Replace Wednesday with Tuesday."
+          }
+        }],
+        "open_points": [], "limitations": [], "next_steps": ["finding:text-1"]
+      }
+    },
+    {
+      "name": "source_contradiction",
+      "reads_like": "Change the Tier B period to 14 days as the supplied policy states, then offer a re-check.",
+      "result": {
+        "result_schema": "run.semantic_result_bundle.v1",
+        "decision": {"decision": "revise", "reason_code": "actionable_findings_present", "witness_ref": "finding:src-1"},
+        "summary": "One claim contradicts the supplied policy.",
+        "hint": "Align the Tier B period with the policy: 14 days, not 30.",
+        "findings": [{
+          "ref": "finding:src-1", "kind": "source_contradiction", "severity": "major",
+          "guidance": {
+            "location": {"kind": "spans", "spans": [{"origin": "answer", "anchor": "a2", "start": 120, "end": 142}, {"origin": "reference_file", "anchor": "p1", "start": 300, "end": 330}]},
+            "problem": "The answer gives Tier B 30 days; the supplied policy gives 14 days.",
+            "evidence": {"status": "available", "reason": "The supplied policy passage states the period.", "refs": [{"kind": "input_anchor", "ref": "p1", "provenance": "reference_file", "excerpt": "Tier B: 14 days"}]},
+            "action": "align_with_source", "instruction": "Use the period stated in the supplied policy passage for Tier B."
+          }
+        }],
+        "open_points": [], "limitations": [], "next_steps": ["finding:src-1"]
+      }
+    },
+    {
+      "name": "calculation_only_revise",
+      "reads_like": "Change the total from 41 to 42, then offer a re-check.",
+      "result": {
+        "result_schema": "run.semantic_result_bundle.v1",
+        "decision": {"decision": "revise", "reason_code": "actionable_findings_present", "witness_ref": "finding:calc-1"},
+        "summary": "Everything checks out except one sum.",
+        "hint": "Recalculate the total: 18 plus 24 is 42, not 41.",
+        "findings": [{
+          "ref": "finding:calc-1", "kind": "calculation", "severity": "major",
+          "guidance": {
+            "location": {"kind": "spans", "spans": [{"origin": "answer", "anchor": "a3", "start": 210, "end": 212}]},
+            "problem": "The stated total is 41; the operands 18 and 24 give 42.",
+            "evidence": {"status": "available", "reason": "The calculation check recomputed the sum.", "refs": [{"kind": "operand", "ref": "op1", "provenance": "answer"}, {"kind": "operand", "ref": "op2", "provenance": "answer"}]},
+            "action": "recalculate", "instruction": "Change the total from 41 to 42."
+          }
+        }],
+        "open_points": [], "limitations": [], "next_steps": ["finding:calc-1"]
+      }
+    },
+    {
+      "name": "missing_requirement",
+      "reads_like": "Add the exclusions section the task requires, then offer a re-check.",
+      "result": {
+        "result_schema": "run.semantic_result_bundle.v1",
+        "decision": {"decision": "revise", "reason_code": "actionable_findings_present", "witness_ref": "finding:req-1"},
+        "summary": "The answer leaves out a section the task asks for.",
+        "hint": "Add the exclusions section the task requires.",
+        "findings": [{
+          "ref": "finding:req-1", "kind": "requirement", "severity": "major",
+          "guidance": {
+            "location": {"kind": "whole_answer"},
+            "problem": "The task requires a section naming the exclusions; the answer has none.",
+            "evidence": {"status": "available", "reason": "The requirement is stated in the task.", "refs": [{"kind": "requirement", "ref": "r-exclusions", "provenance": "task"}]},
+            "action": "fulfil_requirement", "instruction": "Add a section that names the exclusions."
+          }
+        }],
+        "open_points": [], "limitations": [], "next_steps": ["finding:req-1"]
+      }
+    },
+    {
+      "name": "internal_contradiction_pair_mietvertrag",
+      "reads_like": "Reconcile the two notice rules (oral termination with three months versus four weeks) after confirming which one holds, then offer a re-check.",
+      "result": {
+        "result_schema": "run.semantic_result_bundle.v1",
+        "decision": {"decision": "revise", "reason_code": "actionable_findings_present", "witness_ref": "finding:pair-1"},
+        "summary": "Two sections of the answer state opposite notice rules.",
+        "hint": "Reconcile the two statements on notice: three months in one place, four weeks in the other.",
+        "findings": [{
+          "ref": "finding:pair-1", "kind": "internal_contradiction", "severity": "major",
+          "guidance": {
+            "location": {"kind": "spans", "spans": [
+              {"origin": "answer", "anchor": "a-kuend-1", "start": 80, "end": 140, "excerpt": "Eine mündliche Kündigung ist wirksam, Frist drei Monate."},
+              {"origin": "answer", "anchor": "a-kuend-2", "start": 410, "end": 462, "excerpt": "Die Kündigung braucht Schriftform, Frist vier Wochen."}
+            ]},
+            "problem": "Die Antwort nennt für die Kündigung einmal mündlich mit drei Monaten Frist, einmal Schriftform mit vier Wochen.",
+            "evidence": {"status": "available", "reason": "Both statements are in the answer.", "refs": [{"kind": "input_anchor", "ref": "a-kuend-1", "provenance": "answer"}, {"kind": "input_anchor", "ref": "a-kuend-2", "provenance": "answer"}]},
+            "action": "reconcile_statements", "instruction": "Verify which rule applies, then state one form and one notice period in both places."
+          }
+        }],
+        "open_points": [], "limitations": [], "next_steps": ["finding:pair-1"]
+      }
+    },
+    {
+      "name": "broken_citation",
+      "reads_like": "Repair or replace the dead citation at the marked place, then offer a re-check.",
+      "result": {
+        "result_schema": "run.semantic_result_bundle.v1",
+        "decision": {"decision": "revise", "reason_code": "actionable_findings_present", "witness_ref": "finding:cit-1"},
+        "summary": "One citation points to a page that does not exist.",
+        "hint": "Repair the dead citation in the third paragraph.",
+        "findings": [{
+          "ref": "finding:cit-1", "kind": "citation_gap", "severity": "major",
+          "guidance": {
+            "location": {"kind": "spans", "spans": [{"origin": "answer", "anchor": "a4", "start": 520, "end": 548}]},
+            "problem": "The cited page could not be found (not found).",
+            "evidence": {"status": "available", "reason": "The check opened the cited address and found no page.", "refs": [{"kind": "source_occurrence", "ref": "occ-7", "provenance": "web_source"}]},
+            "action": "repair_citation", "instruction": "Replace the citation with a source that supports the claim, or remove the claim."
+          }
+        }],
+        "open_points": [], "limitations": [], "next_steps": ["finding:cit-1"]
+      }
+    },
+    {
+      "name": "unchecked_scope",
+      "reads_like": "Tell the user the contradiction check of the refund section did not run; offer a re-check; do not rely on that section until then.",
+      "result": {
+        "result_schema": "run.semantic_result_bundle.v1",
+        "decision": {"decision": "insufficient_evidence", "reason_code": "required_check_degraded", "witness_ref": "limitation:chk-refund"},
+        "summary": "Nothing wrong was found, but the contradiction check on the refund section did not complete.",
+        "hint": "The contradiction check of the refund section did not run; tell the user and offer a re-check.",
+        "findings": [], "open_points": [],
+        "limitations": [{
+          "ref": "limitation:chk-refund", "severity": "major", "reason_code": "check_failed",
+          "scope": {"kind": "check", "check_id": "contradiction-refund"},
+          "guidance": {
+            "location": {"kind": "unknown"},
+            "problem": "The contradiction check for the refund terms did not finish.",
+            "evidence": {"status": "unavailable", "reason": "The check failed before producing a result.", "refs": []},
+            "action": "check_scope", "instruction": "Tell the user the contradiction check of the refund section did not run; offer a re-check; do not rely on that section until then."
+          }
+        }],
+        "next_steps": ["limitation:chk-refund"]
+      }
+    },
+    {
+      "name": "ready_clean",
+      "reads_like": "Deliver the answer unchanged.",
+      "result": {
+        "result_schema": "run.semantic_result_bundle.v1",
+        "decision": {"decision": "ready", "reason_code": "required_checks_passed"},
+        "summary": "Every planned check passed.",
+        "hint": "Ready: every planned check passed.",
+        "findings": [], "open_points": [], "limitations": [], "next_steps": []
+      }
+    },
+    {
+      "name": "ready_with_minor",
+      "reads_like": "Deliver the answer; optionally fix the minor typo first.",
+      "result": {
+        "result_schema": "run.semantic_result_bundle.v1",
+        "decision": {"decision": "ready", "reason_code": "required_checks_passed"},
+        "summary": "The answer holds; one minor wording slip remains.",
+        "hint": "Ready; one minor typo could still be fixed.",
+        "findings": [{
+          "ref": "finding:minor-1", "kind": "text_error", "severity": "minor",
+          "guidance": {
+            "location": {"kind": "spans", "spans": [{"origin": "answer", "anchor": "a5", "start": 12, "end": 20, "excerpt": "recieved"}]},
+            "problem": "The word is misspelled.",
+            "evidence": {"status": "available", "reason": "Spelling check.", "refs": []},
+            "action": "edit_text", "instruction": "Correct the spelling of the marked word."
+          }
+        }],
+        "open_points": [], "limitations": [], "next_steps": ["finding:minor-1"]
+      }
+    },
+    {
+      "name": "human_review_question",
+      "reads_like": "Put the one question to the user and act on their answer.",
+      "result": {
+        "result_schema": "run.semantic_result_bundle.v1",
+        "decision": {"decision": "human_review", "reason_code": "material_ambiguity_requires_review", "witness_ref": "open_point:q1"},
+        "summary": "The task can be read two ways and the answer picks one.",
+        "hint": "Ask the user whether the fee is meant per month or per year.",
+        "findings": [],
+        "open_points": [{
+          "ref": "open_point:q1", "severity": "major", "cause": "discretion", "reason_code": "question_open",
+          "scope": {"kind": "question", "question_id": "q1"},
+          "guidance": {
+            "location": {"kind": "whole_answer"},
+            "problem": "The task does not say whether the fee is per month or per year.",
+            "evidence": {"status": "available", "reason": "The task gives the amount without a period.", "refs": [{"kind": "requirement", "ref": "r-fee", "provenance": "task"}]},
+            "action": "request_human_decision", "instruction": "Ask the user whether the fee is per month or per year."
+          }
+        }],
+        "limitations": [], "next_steps": ["open_point:q1"]
+      }
+    },
+    {
+      "name": "insufficient_evidence_supply_request",
+      "reads_like": "Ask the user for the missing contract excerpt, or narrow the claim, then re-check.",
+      "result": {
+        "result_schema": "run.semantic_result_bundle.v1",
+        "decision": {"decision": "insufficient_evidence", "reason_code": "required_evidence_unavailable", "witness_ref": "open_point:miss-1"},
+        "summary": "The key claim cannot be checked without the contract text.",
+        "hint": "Supply the contract clause on notice periods, or narrow the claim.",
+        "findings": [],
+        "open_points": [{
+          "ref": "open_point:miss-1", "severity": "major", "cause": "missing_input", "reason_code": "source_unreadable",
+          "scope": {"kind": "occurrence", "occurrence_ref": "occ-3"},
+          "guidance": {
+            "location": {"kind": "unknown"},
+            "problem": "The cited source for the notice period could not be read.",
+            "evidence": {"status": "unavailable", "reason": "The source is behind a paywall.", "refs": [{"kind": "source_occurrence", "ref": "occ-3", "provenance": "web_source"}]},
+            "action": "supply_evidence", "instruction": "Supply the passage on notice periods from that source, or narrow the claim."
+          }
+        }],
+        "limitations": [], "next_steps": ["open_point:miss-1"]
+      }
+    },
+    {
+      "name": "mixed_revise_and_unchecked_scope",
+      "reads_like": "Make the edit first, then run the unchecked refund check, then fix the minor item; offer a re-check.",
+      "result": {
+        "result_schema": "run.semantic_result_bundle.v1",
+        "decision": {"decision": "revise", "reason_code": "actionable_findings_present", "witness_ref": "finding:z-edit"},
+        "summary": "One edit is needed and the refund section is still unchecked.",
+        "hint": "Replace Wednesday with Tuesday; 2 more open items, one is an unchecked check.",
+        "findings": [
+          {
+            "ref": "finding:a-minor", "kind": "text_error", "severity": "minor",
+            "guidance": {
+              "location": {"kind": "spans", "spans": [{"origin": "answer", "anchor": "a6", "start": 3, "end": 11}]},
+              "problem": "The word is misspelled.", "evidence": {"status": "available", "reason": "Spelling check.", "refs": []},
+              "action": "edit_text", "instruction": "Correct the spelling of the marked word."
+            }
+          },
+          {
+            "ref": "finding:z-edit", "kind": "text_error", "severity": "major",
+            "guidance": {
+              "location": {"kind": "spans", "spans": [{"origin": "answer", "anchor": "a1", "start": 40, "end": 49}]},
+              "problem": "The answer says Wednesday; the task says Tuesday.", "evidence": {"status": "available", "reason": "The task states the weekday.", "refs": []},
+              "action": "edit_text", "instruction": "Replace Wednesday with Tuesday."
+            }
+          }
+        ],
+        "open_points": [],
+        "limitations": [{
+          "ref": "limitation:chk-refund", "severity": "major", "reason_code": "check_not_run",
+          "scope": {"kind": "check", "check_id": "contradiction-refund"},
+          "guidance": {
+            "location": {"kind": "unknown"}, "problem": "The contradiction check for the refund terms did not run.",
+            "evidence": {"status": "unavailable", "reason": "The check was not planned within the limits.", "refs": []},
+            "action": "check_scope", "instruction": "Tell the user the contradiction check of the refund section did not run; offer a re-check; do not rely on that section until then."
+          }
+        }],
+        "next_steps": ["finding:z-edit", "limitation:chk-refund", "finding:a-minor"]
+      }
+    },
+    {
+      "name": "equal_severity_tie_witness_first",
+      "reads_like": "Fix the witness finding first (it is decisive), then the other major finding.",
+      "result": {
+        "result_schema": "run.semantic_result_bundle.v1",
+        "decision": {"decision": "revise", "reason_code": "actionable_findings_present", "witness_ref": "finding:b"},
+        "summary": "Two equally serious text errors.",
+        "hint": "Fix the first date; 1 more open item.",
+        "findings": [
+          {
+            "ref": "finding:a", "kind": "text_error", "severity": "major",
+            "guidance": {
+              "location": {"kind": "spans", "spans": [{"origin": "answer", "anchor": "a7", "start": 5, "end": 9}]},
+              "problem": "Wrong year.", "evidence": {"status": "available", "reason": "Task states the year.", "refs": []},
+              "action": "edit_text", "instruction": "Correct the year to the one in the task."
+            }
+          },
+          {
+            "ref": "finding:b", "kind": "text_error", "severity": "major",
+            "guidance": {
+              "location": {"kind": "spans", "spans": [{"origin": "answer", "anchor": "a8", "start": 50, "end": 58}]},
+              "problem": "Wrong date.", "evidence": {"status": "available", "reason": "Task states the date.", "refs": []},
+              "action": "edit_text", "instruction": "Correct the date to the one in the task."
+            }
+          }
+        ],
+        "open_points": [], "limitations": [], "next_steps": ["finding:b", "finding:a"]
+      }
+    }
+  ]
+}

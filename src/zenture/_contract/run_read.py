@@ -9,6 +9,16 @@ from pydantic import Field, field_validator
 
 from zenture._contract.response_base import RunResponseModel, coerce_tuple
 
+# Pydantic evaluates these annotations at runtime, so they stay real imports.
+from zenture._contract.run_guidance import (
+    GuidanceRef,  # noqa: TC001
+    RunDecision,  # noqa: TC001
+    RunGuidanceChanges,  # noqa: TC001
+    RunGuidanceFinding,  # noqa: TC001
+    RunGuidanceLimitation,  # noqa: TC001
+    RunOpenPoint,  # noqa: TC001
+)
+
 FindingRef = Annotated[str, Field(max_length=256, pattern=r"^finding:[A-Za-z0-9_./:-]{1,247}$")]
 
 FindingCategory = Literal[
@@ -120,13 +130,26 @@ class PublicRunResponse(RunResponseModel):
     reason: str | None = Field(default=None, max_length=128)
     next_action: str | None = Field(default=None, max_length=256)
     hint: str | None = Field(default=None, min_length=1, max_length=1000)
-    findings: tuple[PublicRunFinding, ...] | None = Field(default=None, max_length=128)
+    findings: tuple[PublicRunFinding | RunGuidanceFinding, ...] | None = Field(
+        default=None, max_length=128
+    )
     billing: PublicRunBilling | None = None
-    limitations: tuple[PublicRunLimitation, ...] = Field(default=(), max_length=64)
+    limitations: tuple[PublicRunLimitation | RunGuidanceLimitation, ...] = Field(
+        default=(), max_length=64
+    )
     standards: tuple[PublicRunStandard, ...] | None = Field(default=None, max_length=16)
     learning: PublicRunLearning | None = None
     eta_seconds: int | None = Field(default=None, ge=0, le=86_400)
-    changes: PublicRunChanges | None = None
+    changes: PublicRunChanges | RunGuidanceChanges | None = None
+    # The guidance of a new-core result (passed through from the Engine unchanged; legacy results leave these empty).
+    result_schema: str | None = Field(default=None, max_length=64)
+    decision: RunDecision | None = None
+    summary: str | None = Field(default=None, min_length=1, max_length=1000)
+    open_points: tuple[RunOpenPoint, ...] = Field(default=(), max_length=32)
+    next_steps: tuple[GuidanceRef, ...] = Field(default=(), max_length=224)
+    # The reviewer's reply (plain display text) and the items it mentions; replaces `hint` on new-core results.
+    message: str | None = Field(default=None, min_length=1, max_length=600)
+    mentions: tuple[GuidanceRef, ...] = Field(default=(), max_length=224)
 
     @field_validator("status", mode="before")
     @classmethod
@@ -138,7 +161,15 @@ class PublicRunResponse(RunResponseModel):
     def _acceptance_decision(cls, value: object) -> object:
         return PublicDecision(value) if isinstance(value, str) else value
 
-    @field_validator("findings", "limitations", "standards", mode="before")
+    @field_validator(
+        "findings",
+        "limitations",
+        "standards",
+        "open_points",
+        "next_steps",
+        "mentions",
+        mode="before",
+    )
     @classmethod
     def _collections(cls, value: object) -> object:
         return coerce_tuple(value)

@@ -1,0 +1,6 @@
+{
+  "fixture": "F1 update hint: where an outdated client meets the new shape the error says to update. No version field and no negotiation anywhere.",
+  "mcp_tool_error_stale_tool_list": {"isError": true, "code": "connector_outdated", "hint": "Refresh or reconnect the zenture connector.", "next_action": "refresh_connector", "request_id": "req-mcp-1"},
+  "sdk_response_shape_error": {"code": "client_outdated", "message": "Update the zenture client package."},
+  "rest_request_not_understood": {"error": {"code": "request_not_understood", "message": "Update the zenture client package.", "retryable": false}, "request_id": "req-rest-1"}
+}

@@ -1560,6 +1560,25 @@
         ],
         "type": "object"
       },
+      "CheckScope": {"properties":{"check_id":{"pattern":"^[A-Za-z0-9._:-]{1,64}$","title":"Check Id","type":"string"},"kind":{"const":"check","title":"Kind","type":"string"}},"required":["kind","check_id"],"title":"CheckScope","type":"object"},
+      "OccurrenceScope": {"properties":{"kind":{"const":"occurrence","title":"Kind","type":"string"},"occurrence_ref":{"pattern":"^[A-Za-z0-9._:-]{1,64}$","title":"Occurrence Ref","type":"string"}},"required":["kind","occurrence_ref"],"title":"OccurrenceScope","type":"object"},
+      "QuestionScope": {"properties":{"kind":{"const":"question","title":"Kind","type":"string"},"question_id":{"pattern":"^[A-Za-z0-9._:-]{1,64}$","title":"Question Id","type":"string"}},"required":["kind","question_id"],"title":"QuestionScope","type":"object"},
+      "RunDecision": {"properties":{"decision":{"enum":["ready","revise","human_review","insufficient_evidence"],"title":"Decision","type":"string"},"reason_code":{"pattern":"^[A-Za-z0-9._:-]{1,64}$","title":"Reason Code","type":"string"},"witness_ref":{"anyOf":[{"pattern":"^(finding|open_point|limitation):[A-Za-z0-9._-]{1,64}$","type":"string"},{"type":"null"}],"default":null,"title":"Witness Ref"}},"required":["decision","reason_code"],"title":"RunDecision","type":"object"},
+      "RunEvidenceRef": {"properties":{"excerpt":{"anyOf":[{"maxLength":256,"minLength":1,"type":"string"},{"type":"null"}],"default":null,"title":"Excerpt"},"kind":{"enum":["input_anchor","requirement","standard","source_occurrence","operand"],"title":"Kind","type":"string"},"provenance":{"enum":["answer","task","reference_file","web_source"],"title":"Provenance","type":"string"},"ref":{"pattern":"^[A-Za-z0-9._:-]{1,64}$","title":"Ref","type":"string"}},"required":["kind","ref","provenance"],"title":"RunEvidenceRef","type":"object"},
+      "RunGuidance": {"description":"Where, what, why, which kind of step and the concrete instruction; advice only.","properties":{"action":{"enum":["edit_text","align_with_source","recalculate","fulfil_requirement","reconcile_statements","repair_citation","supply_evidence","request_human_decision","check_scope"],"title":"Action","type":"string"},"evidence":{"$ref":"#/components/schemas/RunGuidanceEvidence"},"instruction":{"maxLength":512,"minLength":1,"title":"Instruction","type":"string"},"location":{"discriminator":{"mapping":{"spans":"#/components/schemas/SpansLocation","unknown":"#/components/schemas/UnknownLocation","whole_answer":"#/components/schemas/WholeAnswerLocation"},"propertyName":"kind"},"oneOf":[{"$ref":"#/components/schemas/SpansLocation"},{"$ref":"#/components/schemas/WholeAnswerLocation"},{"$ref":"#/components/schemas/UnknownLocation"}],"title":"Location"},"problem":{"maxLength":512,"minLength":1,"title":"Problem","type":"string"}},"required":["location","problem","evidence","action","instruction"],"title":"RunGuidance","type":"object"},
+      "RunGuidanceChanges": {"description":"The comparison with the Run a revision revises; it never carries predecessor text or offsets.","properties":{"new":{"items":{"pattern":"^(finding|open_point|limitation):[A-Za-z0-9._-]{1,64}$","type":"string"},"maxItems":128,"title":"New","type":"array"},"open":{"items":{"$ref":"#/components/schemas/RunOpenPair"},"maxItems":128,"title":"Open","type":"array"},"resolved":{"items":{"pattern":"^[A-Za-z0-9._:-]{1,64}$","type":"string"},"maxItems":128,"title":"Resolved","type":"array"},"status":{"enum":["complete","partial","unavailable"],"title":"Status","type":"string"},"uncompared":{"items":{"pattern":"^[A-Za-z0-9._:-]{1,64}$","type":"string"},"maxItems":128,"title":"Uncompared","type":"array"},"uncompared_count":{"anyOf":[{"minimum":0,"type":"integer"},{"type":"null"}],"default":null,"title":"Uncompared Count"}},"required":["status","resolved","open","new","uncompared"],"title":"RunGuidanceChanges","type":"object"},
+      "RunGuidanceEvidence": {"properties":{"reason":{"maxLength":256,"minLength":1,"title":"Reason","type":"string"},"refs":{"items":{"$ref":"#/components/schemas/RunEvidenceRef"},"maxItems":8,"title":"Refs","type":"array"},"status":{"enum":["available","withheld","unavailable"],"title":"Status","type":"string"}},"required":["status","reason","refs"],"title":"RunGuidanceEvidence","type":"object"},
+      "RunGuidanceFinding": {"properties":{"guidance":{"$ref":"#/components/schemas/RunGuidance"},"kind":{"enum":["text_error","source_contradiction","calculation","requirement","internal_contradiction","citation_gap","standard"],"title":"Kind","type":"string"},"ref":{"pattern":"^(finding|open_point|limitation):[A-Za-z0-9._-]{1,64}$","title":"Ref","type":"string"},"severity":{"enum":["blocking","major","minor"],"title":"Severity","type":"string"}},"required":["ref","kind","severity","guidance"],"title":"RunGuidanceFinding","type":"object"},
+      "RunGuidanceLimitation": {"description":"Unchecked work with its scope and the step to take; `omitted` only on the one overflow limitation.","properties":{"guidance":{"$ref":"#/components/schemas/RunGuidance"},"omitted":{"anyOf":[{"$ref":"#/components/schemas/RunOmittedCounts"},{"type":"null"}],"default":null},"reason_code":{"pattern":"^[A-Za-z0-9._:-]{1,64}$","title":"Reason Code","type":"string"},"ref":{"pattern":"^(finding|open_point|limitation):[A-Za-z0-9._-]{1,64}$","title":"Ref","type":"string"},"scope":{"discriminator":{"mapping":{"check":"#/components/schemas/CheckScope","occurrence":"#/components/schemas/OccurrenceScope","question":"#/components/schemas/QuestionScope","run_wide":"#/components/schemas/RunWideScope","unknown":"#/components/schemas/UnknownScope"},"propertyName":"kind"},"oneOf":[{"$ref":"#/components/schemas/QuestionScope"},{"$ref":"#/components/schemas/OccurrenceScope"},{"$ref":"#/components/schemas/CheckScope"},{"$ref":"#/components/schemas/RunWideScope"},{"$ref":"#/components/schemas/UnknownScope"}],"title":"Scope"},"severity":{"anyOf":[{"enum":["blocking","major","minor"],"type":"string"},{"type":"null"}],"default":null,"title":"Severity"}},"required":["ref","reason_code","scope","guidance"],"title":"RunGuidanceLimitation","type":"object"},
+      "RunOmittedCounts": {"properties":{"findings":{"minimum":0,"title":"Findings","type":"integer"},"limitations":{"minimum":0,"title":"Limitations","type":"integer"},"open_points":{"minimum":0,"title":"Open Points","type":"integer"}},"required":["findings","open_points","limitations"],"title":"RunOmittedCounts","type":"object"},
+      "RunOpenPair": {"properties":{"current_ref":{"pattern":"^(finding|open_point|limitation):[A-Za-z0-9._-]{1,64}$","title":"Current Ref","type":"string"},"predecessor_ref":{"pattern":"^[A-Za-z0-9._:-]{1,64}$","title":"Predecessor Ref","type":"string"}},"required":["predecessor_ref","current_ref"],"title":"RunOpenPair","type":"object"},
+      "RunOpenPoint": {"description":"A question or gap the caller has to resolve (a decision to put to the user, evidence to supply).","properties":{"cause":{"enum":["missing_input","discretion","limit"],"title":"Cause","type":"string"},"guidance":{"$ref":"#/components/schemas/RunGuidance"},"reason_code":{"pattern":"^[A-Za-z0-9._:-]{1,64}$","title":"Reason Code","type":"string"},"ref":{"pattern":"^(finding|open_point|limitation):[A-Za-z0-9._-]{1,64}$","title":"Ref","type":"string"},"scope":{"discriminator":{"mapping":{"check":"#/components/schemas/CheckScope","occurrence":"#/components/schemas/OccurrenceScope","question":"#/components/schemas/QuestionScope","run_wide":"#/components/schemas/RunWideScope","unknown":"#/components/schemas/UnknownScope"},"propertyName":"kind"},"oneOf":[{"$ref":"#/components/schemas/QuestionScope"},{"$ref":"#/components/schemas/OccurrenceScope"},{"$ref":"#/components/schemas/CheckScope"},{"$ref":"#/components/schemas/RunWideScope"},{"$ref":"#/components/schemas/UnknownScope"}],"title":"Scope"},"severity":{"enum":["blocking","major","minor"],"title":"Severity","type":"string"}},"required":["ref","severity","cause","reason_code","scope","guidance"],"title":"RunOpenPoint","type":"object"},
+      "RunSpan": {"description":"A passage in one input (zero-based, end-exclusive code points); a withheld span keeps only its origin.","properties":{"anchor":{"anyOf":[{"pattern":"^[A-Za-z0-9._:-]{1,64}$","type":"string"},{"type":"null"}],"default":null,"title":"Anchor"},"end":{"anyOf":[{"minimum":1,"type":"integer"},{"type":"null"}],"default":null,"title":"End"},"excerpt":{"anyOf":[{"maxLength":256,"minLength":1,"type":"string"},{"type":"null"}],"default":null,"title":"Excerpt"},"origin":{"enum":["answer","task","reference_file"],"title":"Origin","type":"string"},"start":{"anyOf":[{"minimum":0,"type":"integer"},{"type":"null"}],"default":null,"title":"Start"},"withheld":{"anyOf":[{"const":true,"type":"boolean"},{"type":"null"}],"default":null,"title":"Withheld"}},"required":["origin"],"title":"RunSpan","type":"object"},
+      "RunWideScope": {"properties":{"kind":{"const":"run_wide","title":"Kind","type":"string"}},"required":["kind"],"title":"RunWideScope","type":"object"},
+      "SpansLocation": {"properties":{"kind":{"const":"spans","title":"Kind","type":"string"},"spans":{"items":{"$ref":"#/components/schemas/RunSpan"},"maxItems":3,"minItems":1,"title":"Spans","type":"array"}},"required":["kind","spans"],"title":"SpansLocation","type":"object"},
+      "UnknownLocation": {"properties":{"kind":{"const":"unknown","title":"Kind","type":"string"}},"required":["kind"],"title":"UnknownLocation","type":"object"},
+      "UnknownScope": {"properties":{"kind":{"const":"unknown","title":"Kind","type":"string"}},"required":["kind"],"title":"UnknownScope","type":"object"},
+      "WholeAnswerLocation": {"properties":{"kind":{"const":"whole_answer","title":"Kind","type":"string"}},"required":["kind"],"title":"WholeAnswerLocation","type":"object"},
       "PublicRunBilling": {
         "additionalProperties": false,
         "description": "Final Credits of the Run; `pending` while settlement follows (the amount is stated once it is settled).",
@@ -2280,6 +2299,9 @@
                 "$ref": "#/components/schemas/PublicRunChanges"
               },
               {
+                "$ref": "#/components/schemas/RunGuidanceChanges"
+              },
+              {
                 "type": "null"
               }
             ],
@@ -2320,7 +2342,14 @@
             "anyOf": [
               {
                 "items": {
-                  "$ref": "#/components/schemas/PublicRunFinding"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PublicRunFinding"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunGuidanceFinding"
+                    }
+                  ]
                 },
                 "maxItems": 128,
                 "type": "array"
@@ -2331,6 +2360,87 @@
             ],
             "default": null,
             "title": "Findings"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunDecision"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "mentions": {
+            "default": [],
+            "items": {
+              "pattern": "^(finding|open_point|limitation):[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            },
+            "maxItems": 224,
+            "title": "Mentions",
+            "type": "array"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Message"
+          },
+          "next_steps": {
+            "default": [],
+            "items": {
+              "pattern": "^(finding|open_point|limitation):[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            },
+            "maxItems": 224,
+            "title": "Next Steps",
+            "type": "array"
+          },
+          "open_points": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RunOpenPoint"
+            },
+            "maxItems": 32,
+            "title": "Open Points",
+            "type": "array"
+          },
+          "result_schema": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Result Schema"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Summary"
           },
           "hint": {
             "anyOf": [
@@ -2361,7 +2471,14 @@
             "default": [],
             "description": "What was not checked or covered; always present, empty when nothing was left out.",
             "items": {
-              "$ref": "#/components/schemas/PublicRunLimitation"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PublicRunLimitation"
+                },
+                {
+                  "$ref": "#/components/schemas/RunGuidanceLimitation"
+                }
+              ]
             },
             "maxItems": 64,
             "title": "Limitations",
@@ -2515,6 +2632,9 @@
                 "$ref": "#/components/schemas/PublicRunChanges"
               },
               {
+                "$ref": "#/components/schemas/RunGuidanceChanges"
+              },
+              {
                 "type": "null"
               }
             ],
@@ -2555,7 +2675,14 @@
             "anyOf": [
               {
                 "items": {
-                  "$ref": "#/components/schemas/PublicRunFinding"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PublicRunFinding"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunGuidanceFinding"
+                    }
+                  ]
                 },
                 "maxItems": 128,
                 "type": "array"
@@ -2566,6 +2693,87 @@
             ],
             "default": null,
             "title": "Findings"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunDecision"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "mentions": {
+            "default": [],
+            "items": {
+              "pattern": "^(finding|open_point|limitation):[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            },
+            "maxItems": 224,
+            "title": "Mentions",
+            "type": "array"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Message"
+          },
+          "next_steps": {
+            "default": [],
+            "items": {
+              "pattern": "^(finding|open_point|limitation):[A-Za-z0-9._-]{1,64}$",
+              "type": "string"
+            },
+            "maxItems": 224,
+            "title": "Next Steps",
+            "type": "array"
+          },
+          "open_points": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RunOpenPoint"
+            },
+            "maxItems": 32,
+            "title": "Open Points",
+            "type": "array"
+          },
+          "result_schema": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Result Schema"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Summary"
           },
           "hint": {
             "anyOf": [
@@ -2596,7 +2804,14 @@
             "default": [],
             "description": "What was not checked or covered; always present, empty when nothing was left out.",
             "items": {
-              "$ref": "#/components/schemas/PublicRunLimitation"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PublicRunLimitation"
+                },
+                {
+                  "$ref": "#/components/schemas/RunGuidanceLimitation"
+                }
+              ]
             },
             "maxItems": 64,
             "title": "Limitations",

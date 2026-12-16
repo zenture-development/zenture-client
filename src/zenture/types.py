@@ -35,6 +35,14 @@ from zenture._contract.models import (
     RouteLimitProjection,
     RunProfile,
 )
+from zenture._contract.run_guidance import (
+    RunDecision,
+    RunGuidance,
+    RunGuidanceChanges,
+    RunGuidanceFinding,
+    RunGuidanceLimitation,
+    RunOpenPoint,
+)
 from zenture._contract.run_read import (
     PublicRunBilling,
     PublicRunChanges,
@@ -96,6 +104,12 @@ __all__ = (
     "PublicUsageResponse",
     "PublicWalletResponse",
     "RouteLimitProjection",
+    "RunDecision",
+    "RunGuidance",
+    "RunGuidanceChanges",
+    "RunGuidanceFinding",
+    "RunGuidanceLimitation",
+    "RunOpenPoint",
     "RunProfile",
     "RunStatus",
 )

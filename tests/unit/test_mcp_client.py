@@ -336,7 +336,7 @@ def test_mcp_start_rejects_a_malformed_billing_amount(amount: str) -> None:
         "billing": {"status": "settled", "amount": amount, "unit": "credits"},
     }
 
-    with pytest.raises(ZentureMCPProtocolError, match="invalid_result_contract"):
+    with pytest.raises(ZentureMCPProtocolError, match="Update the zenture client package"):
         McpClient(RecordingTransport({"run": payload})).run(
             task="Review this answer", artifact={"type": "text", "value": "text"}
         )
@@ -628,7 +628,7 @@ def test_mcp_error_envelope_preserves_bounded_optional_metadata() -> None:
 
 
 def test_mcp_client_maps_invalid_result_contract_to_protocol_error() -> None:
-    with pytest.raises(ZentureMCPProtocolError, match="invalid_result_contract"):
+    with pytest.raises(ZentureMCPProtocolError, match="Update the zenture client package"):
         McpClient(RawTransport({})).get_run(RUN_ID)
 
 
@@ -638,7 +638,9 @@ SYNTHETIC_SUBMITTED_VALUE = "SYNTHETIC_SUBMITTED_VALUE_4d9c"
 def test_mcp_result_contract_error_does_not_chain_submitted_values() -> None:
     transport = RecordingTransport({"get_run": _run(status=SYNTHETIC_SUBMITTED_VALUE)})
 
-    with pytest.raises(ZentureMCPProtocolError, match="invalid_result_contract") as caught:
+    with pytest.raises(
+        ZentureMCPProtocolError, match="Update the zenture client package"
+    ) as caught:
         McpClient(transport).get_run(RUN_ID)
 
     rendered = "".join(traceback.format_exception(caught.value))
@@ -651,7 +653,9 @@ def test_mcp_result_contract_error_does_not_chain_submitted_values() -> None:
 async def test_async_mcp_result_contract_error_does_not_chain_submitted_values() -> None:
     transport = AsyncRecordingTransport({"get_run": _run(status=SYNTHETIC_SUBMITTED_VALUE)})
 
-    with pytest.raises(ZentureMCPProtocolError, match="invalid_result_contract") as caught:
+    with pytest.raises(
+        ZentureMCPProtocolError, match="Update the zenture client package"
+    ) as caught:
         await AsyncMcpClient(transport).get_run(RUN_ID)
 
     rendered = "".join(traceback.format_exception(caught.value))

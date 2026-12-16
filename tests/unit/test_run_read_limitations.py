@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from zenture._contract import PublicRunResponse
+from zenture._contract import PublicRunLimitation, PublicRunResponse
 
 RUN_ID = "run_33333333333343338333333333333333"
 LIMITATIONS = [
@@ -29,9 +29,11 @@ def _read(**extra: object) -> PublicRunResponse:
 def test_two_limitations_keep_the_engines_order() -> None:
     run = _read(limitations=LIMITATIONS)
 
-    assert [(item.limitation_ref, item.summary) for item in run.limitations] == [
-        (item["limitation_ref"], item["summary"]) for item in LIMITATIONS
-    ]
+    assert [
+        (item.limitation_ref, item.summary)
+        for item in run.limitations
+        if isinstance(item, PublicRunLimitation)
+    ] == [(item["limitation_ref"], item["summary"]) for item in LIMITATIONS]
 
 
 def test_no_limitations_read_as_an_empty_tuple() -> None:
