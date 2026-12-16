@@ -13,7 +13,7 @@ from zenture._contract.standards import (
     EditStandardRequest,
 )
 from zenture._resources.standards import standard_path
-from zenture.errors import ZentureMCPProtocolError
+from zenture.errors import ZentureClientOutdatedError
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -24,7 +24,7 @@ def _parse(model: type[Any], payload: Mapping[str, object]) -> Any:
     try:
         return cast("BaseModel", model.model_validate(payload))
     except ValidationError:
-        contract_error = ZentureMCPProtocolError("invalid_result_contract")
+        contract_error = ZentureClientOutdatedError()
     raise contract_error
 
 

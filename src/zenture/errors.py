@@ -243,6 +243,24 @@ class ZentureResponseError(ZentureError):
         super().__init__(self.message)
 
 
+CLIENT_OUTDATED_MESSAGE = "Update the zenture client package."
+
+
+class ZentureClientOutdatedError(ZentureResponseError, ZentureMCPProtocolError):
+    """Raised when a REST or MCP response does not match the shape this client knows.
+
+    The message is fixed and never carries response content: the way out is to update the zenture client package.
+    Callers of the REST and of the MCP surface can catch it as `ZentureResponseError` or as `ZentureMCPError`.
+    """
+
+    def __init__(self) -> None:
+        ZentureMCPError.__init__(self, "client_outdated", next_action="update_client")
+        self.message = CLIENT_OUTDATED_MESSAGE
+
+    def _safe_message(self) -> str:
+        return CLIENT_OUTDATED_MESSAGE
+
+
 _ERROR_TYPES: dict[str, type[ZentureAPIError]] = {
     "unauthorized": ZentureAuthenticationError,
     "forbidden": ZenturePermissionError,
@@ -279,9 +297,7 @@ def error_from_response(
     try:
         envelope = ForwardCompatibleErrorEnvelope.model_validate(payload)
     except ValidationError:
-        response_error = ZentureResponseError(
-            "Public API error envelope did not match the expected schema."
-        )
+        response_error = ZentureClientOutdatedError()
     if response_error is not None:
         raise response_error
     assert envelope is not None

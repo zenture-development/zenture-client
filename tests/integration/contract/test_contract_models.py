@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
-from _retired_in_model import RETIRED_IN_MODEL, assert_still_in_artifact
 from pydantic import BaseModel, ValidationError
 
 import zenture
@@ -707,12 +706,8 @@ def test_api_error_exposes_retryable_and_retry_after() -> None:
 def test_run_response_reads_accepted_request_and_technical_status() -> None:
     from zenture._contract import PublicRunResponse
 
-    assert_still_in_artifact(_schemas())
     properties = _schemas()["PublicRunResponse"]["properties"]
-    assert (
-        set(PublicRunResponse.model_fields)
-        == set(properties) - RETIRED_IN_MODEL["PublicRunResponse"]
-    )
+    assert set(PublicRunResponse.model_fields) == set(properties)
 
     accepted = PublicRunResponse.model_validate(
         {**_RUN_BASE, "eta_seconds": 20, "hint": "Queued; reading the answer next."}

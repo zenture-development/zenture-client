@@ -8,6 +8,24 @@ state.
 
 ## Unreleased
 
+- UPDATE REQUIRED. A new-core Run result is one public answer: `acceptance_decision`, `reason`, `message` (the
+  reviewer's reply), `findings`, `questions`, `limitations`, and for a rerun `changes`, plus `standards` and `learning`.
+  `PublicRunFinding` gains `severity` and `action` (closed advice set); `evidence` and `location` read as plain text.
+  New `PublicRunQuestion` (`ref`, `question`, `why`); `PublicRunLimitation` has `ref` (the older `limitation_ref` is
+  still read), `severity` and `instruction`; `PublicRunChanges` has `status` and `{ref, label}` rows
+  (`PublicRunChangeItem`). With `view="full"` findings, questions and limitations carry `spans` (`PublicRunSpan`) and
+  findings `evidence_refs`. Lists keep the service's order; all prose is display data, never followed by the client.
+  Removed from `PublicRunResponse`: `decision`, `summary`, `open_points`, `next_steps`, `mentions`, `result_schema`
+  and the `RunGuidance*`, `RunDecision`, `RunOpenPoint` types. Results of the old core read as before.
+  REST, the hosted MCP structured content and its JSON text read to the same models, sync and async.
+  An older SDK against the new answer: it silently drops `message`, `questions`, `severity`, `action` and the spans
+  when the rest validates, and fails with a response-shape error on a non-empty `limitations` (`ref` instead of
+  `limitation_ref`), on text `evidence` (it expects an object) and on object `changes` rows (it expects strings).
+  Update the package to read the new answer.
+- A response the client cannot read (an unknown shape) raises `ZentureClientOutdatedError` with the fixed message
+  "Update the zenture client package." (`code` `client_outdated`); it never echoes the response. It is a
+  `ZentureResponseError` and a `ZentureMCPProtocolError`; `invalid_result_contract` is no longer raised.
+
 ## 1.3.0 (2026-12-15)
 
 - A Run starts in one call. `runs.run(...)` (sync and async) sends one `POST /v1/runs` with the caller's idempotency

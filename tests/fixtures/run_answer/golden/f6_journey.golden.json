@@ -1,0 +1,715 @@
+{
+ "fixture": "Public answer of f6_journey: `summary` is the public Run read, terminal event and cockpit (without markers); `full` adds spans and evidence_refs per item (full view, cockpit).",
+ "cases": [
+  {
+   "name": "text_error",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The answer has one factual slip: the second sentence says Wednesday where the task says Tuesday. Replace it; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:text-1",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "\"Wednesday\"",
+      "problem": "The answer says the meeting is on Wednesday; the task says Tuesday.",
+      "evidence": "The task states the weekday. Task: \"meeting on Tuesday\"",
+      "fix": "Replace Wednesday with Tuesday."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The answer has one factual slip: the second sentence says Wednesday where the task says Tuesday. Replace it; a re-check can follow.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a1",
+        "start": 40,
+        "end": 49
+       }
+      ],
+      "evidence_refs": [
+       {
+        "kind": "input_anchor",
+        "ref": "t1",
+        "provenance": "task"
+       }
+      ],
+      "ref": "finding:text-1",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "\"Wednesday\"",
+      "problem": "The answer says the meeting is on Wednesday; the task says Tuesday.",
+      "evidence": "The task states the weekday. Task: \"meeting on Tuesday\"",
+      "fix": "Replace Wednesday with Tuesday."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   }
+  },
+  {
+   "name": "source_contradiction",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The answer contradicts the supplied policy: Tier B is 14 days there, not 30. Change the period to match the policy; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:src-1",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "align_with_source",
+      "location": "answer, characters 120-142 | reference file, characters 300-330",
+      "problem": "The answer gives Tier B 30 days; the supplied policy gives 14 days.",
+      "evidence": "The supplied policy passage states the period. Reference file: \"Tier B: 14 days\"",
+      "fix": "Use the period stated in the supplied policy passage for Tier B."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The answer contradicts the supplied policy: Tier B is 14 days there, not 30. Change the period to match the policy; a re-check can follow.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a2",
+        "start": 120,
+        "end": 142
+       },
+       {
+        "origin": "reference_file",
+        "anchor": "p1",
+        "start": 300,
+        "end": 330
+       }
+      ],
+      "evidence_refs": [
+       {
+        "kind": "input_anchor",
+        "ref": "p1",
+        "provenance": "reference_file"
+       }
+      ],
+      "ref": "finding:src-1",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "align_with_source",
+      "location": "answer, characters 120-142 | reference file, characters 300-330",
+      "problem": "The answer gives Tier B 30 days; the supplied policy gives 14 days.",
+      "evidence": "The supplied policy passage states the period. Reference file: \"Tier B: 14 days\"",
+      "fix": "Use the period stated in the supplied policy passage for Tier B."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   }
+  },
+  {
+   "name": "calculation_only_revise",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The total does not add up: 18 plus 24 is 42, but the answer says 41. Correct the figure; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:calc-1",
+      "category": "calculation",
+      "severity": "major",
+      "proven": true,
+      "action": "recalculate",
+      "location": "answer, characters 210-212",
+      "problem": "The stated total is 41; the operands 18 and 24 give 42.",
+      "evidence": "The calculation check recomputed the sum.",
+      "fix": "Change the total from 41 to 42."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The total does not add up: 18 plus 24 is 42, but the answer says 41. Correct the figure; a re-check can follow.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a3",
+        "start": 210,
+        "end": 212
+       }
+      ],
+      "evidence_refs": [
+       {
+        "kind": "operand",
+        "ref": "op1",
+        "provenance": "answer"
+       },
+       {
+        "kind": "operand",
+        "ref": "op2",
+        "provenance": "answer"
+       }
+      ],
+      "ref": "finding:calc-1",
+      "category": "calculation",
+      "severity": "major",
+      "proven": true,
+      "action": "recalculate",
+      "location": "answer, characters 210-212",
+      "problem": "The stated total is 41; the operands 18 and 24 give 42.",
+      "evidence": "The calculation check recomputed the sum.",
+      "fix": "Change the total from 41 to 42."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   }
+  },
+  {
+   "name": "missing_requirement",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The task asks for an exclusions section and the answer has none. Add that section; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:req-1",
+      "category": "requirement",
+      "severity": "major",
+      "proven": true,
+      "action": "fulfil_requirement",
+      "location": "whole answer",
+      "problem": "The task requires a section naming the exclusions; the answer has none.",
+      "evidence": "The requirement is stated in the task.",
+      "fix": "Add a section that names the exclusions."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The task asks for an exclusions section and the answer has none. Add that section; a re-check can follow.",
+    "findings": [
+     {
+      "evidence_refs": [
+       {
+        "kind": "requirement",
+        "ref": "r-exclusions",
+        "provenance": "task"
+       }
+      ],
+      "ref": "finding:req-1",
+      "category": "requirement",
+      "severity": "major",
+      "proven": true,
+      "action": "fulfil_requirement",
+      "location": "whole answer",
+      "problem": "The task requires a section naming the exclusions; the answer has none.",
+      "evidence": "The requirement is stated in the task.",
+      "fix": "Add a section that names the exclusions."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   }
+  },
+  {
+   "name": "internal_contradiction_pair_mietvertrag",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The answer contradicts itself on notice: oral termination with three months in one place and four weeks in the other. Confirm which period holds and state it once in both places; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:pair-1",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "reconcile_statements",
+      "location": "\"Eine mündliche Kündigung ist wirksam, Frist drei Monate.\" | \"Die Kündigung braucht Schriftform, Frist vier Wochen.\"",
+      "problem": "Die Antwort nennt für die Kündigung einmal mündlich mit drei Monaten Frist, einmal Schriftform mit vier Wochen.",
+      "evidence": "Both statements are in the answer.",
+      "fix": "Verify which rule applies, then state one form and one notice period in both places."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The answer contradicts itself on notice: oral termination with three months in one place and four weeks in the other. Confirm which period holds and state it once in both places; a re-check can follow.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a-kuend-1",
+        "start": 80,
+        "end": 140
+       },
+       {
+        "origin": "answer",
+        "anchor": "a-kuend-2",
+        "start": 410,
+        "end": 462
+       }
+      ],
+      "evidence_refs": [
+       {
+        "kind": "input_anchor",
+        "ref": "a-kuend-1",
+        "provenance": "answer"
+       },
+       {
+        "kind": "input_anchor",
+        "ref": "a-kuend-2",
+        "provenance": "answer"
+       }
+      ],
+      "ref": "finding:pair-1",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "reconcile_statements",
+      "location": "\"Eine mündliche Kündigung ist wirksam, Frist drei Monate.\" | \"Die Kündigung braucht Schriftform, Frist vier Wochen.\"",
+      "problem": "Die Antwort nennt für die Kündigung einmal mündlich mit drei Monaten Frist, einmal Schriftform mit vier Wochen.",
+      "evidence": "Both statements are in the answer.",
+      "fix": "Verify which rule applies, then state one form and one notice period in both places."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   }
+  },
+  {
+   "name": "broken_citation",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "A citation in the third paragraph leads nowhere. Repair or replace it; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:cit-1",
+      "category": "unsupported",
+      "severity": "major",
+      "proven": true,
+      "action": "repair_citation",
+      "location": "answer, characters 520-548",
+      "problem": "The cited page could not be found (not found).",
+      "evidence": "The check opened the cited address and found no page.",
+      "fix": "Replace the citation with a source that supports the claim, or remove the claim."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "A citation in the third paragraph leads nowhere. Repair or replace it; a re-check can follow.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a4",
+        "start": 520,
+        "end": 548
+       }
+      ],
+      "evidence_refs": [
+       {
+        "kind": "source_occurrence",
+        "ref": "occ-7",
+        "provenance": "web_source"
+       }
+      ],
+      "ref": "finding:cit-1",
+      "category": "unsupported",
+      "severity": "major",
+      "proven": true,
+      "action": "repair_citation",
+      "location": "answer, characters 520-548",
+      "problem": "The cited page could not be found (not found).",
+      "evidence": "The check opened the cited address and found no page.",
+      "fix": "Replace the citation with a source that supports the claim, or remove the claim."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   }
+  },
+  {
+   "name": "unchecked_scope",
+   "summary": {
+    "acceptance_decision": "insufficient_evidence",
+    "reason": "required_check_degraded",
+    "message": "The contradiction check of the refund section did not run, so that section is unchecked. Tell the user and offer a re-check; do not rely on that section until then.",
+    "findings": [],
+    "questions": [],
+    "limitations": [
+     {
+      "ref": "limitation:chk-refund",
+      "severity": "major",
+      "summary": "The contradiction check for the refund terms did not finish.",
+      "instruction": "Tell the user the contradiction check of the refund section did not run; offer a re-check; do not rely on that section until then."
+     }
+    ]
+   },
+   "full": {
+    "acceptance_decision": "insufficient_evidence",
+    "reason": "required_check_degraded",
+    "message": "The contradiction check of the refund section did not run, so that section is unchecked. Tell the user and offer a re-check; do not rely on that section until then.",
+    "findings": [],
+    "questions": [],
+    "limitations": [
+     {
+      "ref": "limitation:chk-refund",
+      "severity": "major",
+      "summary": "The contradiction check for the refund terms did not finish.",
+      "instruction": "Tell the user the contradiction check of the refund section did not run; offer a re-check; do not rely on that section until then."
+     }
+    ]
+   }
+  },
+  {
+   "name": "ready_clean",
+   "summary": {
+    "acceptance_decision": "ready",
+    "reason": "required_checks_passed",
+    "message": "Every planned check passed and nothing needs changing. The answer can be delivered unchanged.",
+    "findings": [],
+    "questions": [],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "ready",
+    "reason": "required_checks_passed",
+    "message": "Every planned check passed and nothing needs changing. The answer can be delivered unchanged.",
+    "findings": [],
+    "questions": [],
+    "limitations": []
+   }
+  },
+  {
+   "name": "ready_with_minor",
+   "summary": {
+    "acceptance_decision": "ready",
+    "reason": "required_checks_passed",
+    "message": "The answer holds and can be delivered. One minor typo remains; fixing it first is optional.",
+    "findings": [
+     {
+      "ref": "finding:minor-1",
+      "category": "contradicted",
+      "severity": "minor",
+      "proven": true,
+      "action": "edit_text",
+      "location": "\"recieved\"",
+      "problem": "The word is misspelled.",
+      "evidence": "Spelling check.",
+      "fix": "Correct the spelling of the marked word."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "ready",
+    "reason": "required_checks_passed",
+    "message": "The answer holds and can be delivered. One minor typo remains; fixing it first is optional.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a5",
+        "start": 12,
+        "end": 20
+       }
+      ],
+      "ref": "finding:minor-1",
+      "category": "contradicted",
+      "severity": "minor",
+      "proven": true,
+      "action": "edit_text",
+      "location": "\"recieved\"",
+      "problem": "The word is misspelled.",
+      "evidence": "Spelling check.",
+      "fix": "Correct the spelling of the marked word."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   }
+  },
+  {
+   "name": "human_review_question",
+   "summary": {
+    "acceptance_decision": "human_review",
+    "reason": "material_ambiguity_requires_review",
+    "message": "One point only the user can settle: the task does not say whether the fee is meant per month or per year. Put that question to the user and act on the answer.",
+    "findings": [],
+    "questions": [
+     {
+      "ref": "open_point:q1",
+      "question": "Is the fee meant per month or per year?",
+      "why": "The task does not say whether the fee is per month or per year."
+     }
+    ],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "human_review",
+    "reason": "material_ambiguity_requires_review",
+    "message": "One point only the user can settle: the task does not say whether the fee is meant per month or per year. Put that question to the user and act on the answer.",
+    "findings": [],
+    "questions": [
+     {
+      "evidence_refs": [
+       {
+        "kind": "requirement",
+        "ref": "r-fee",
+        "provenance": "task"
+       }
+      ],
+      "ref": "open_point:q1",
+      "question": "Is the fee meant per month or per year?",
+      "why": "The task does not say whether the fee is per month or per year."
+     }
+    ],
+    "limitations": []
+   }
+  },
+  {
+   "name": "insufficient_evidence_supply_request",
+   "summary": {
+    "acceptance_decision": "insufficient_evidence",
+    "reason": "required_evidence_unavailable",
+    "message": "The notice claim could not be checked because its source could not be read. Ask the user for the contract clause on notice periods, or narrow the claim; a re-check can follow.",
+    "findings": [],
+    "questions": [
+     {
+      "ref": "open_point:miss-1",
+      "question": "Please supply the passage on notice periods from that source, or narrow the claim.",
+      "why": "The cited source for the notice period could not be read."
+     }
+    ],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "insufficient_evidence",
+    "reason": "required_evidence_unavailable",
+    "message": "The notice claim could not be checked because its source could not be read. Ask the user for the contract clause on notice periods, or narrow the claim; a re-check can follow.",
+    "findings": [],
+    "questions": [
+     {
+      "ref": "open_point:miss-1",
+      "question": "Please supply the passage on notice periods from that source, or narrow the claim.",
+      "why": "The cited source for the notice period could not be read."
+     }
+    ],
+    "limitations": []
+   }
+  },
+  {
+   "name": "mixed_revise_and_unchecked_scope",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "Replace Wednesday with Tuesday first. The contradiction check of the refund section also did not run: tell the user and offer a re-check. One minor item can be fixed last.",
+    "findings": [
+     {
+      "ref": "finding:a-minor",
+      "category": "contradicted",
+      "severity": "minor",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer, characters 3-11",
+      "problem": "The word is misspelled.",
+      "evidence": "Spelling check.",
+      "fix": "Correct the spelling of the marked word."
+     },
+     {
+      "ref": "finding:z-edit",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer, characters 40-49",
+      "problem": "The answer says Wednesday; the task says Tuesday.",
+      "evidence": "The task states the weekday.",
+      "fix": "Replace Wednesday with Tuesday."
+     }
+    ],
+    "questions": [],
+    "limitations": [
+     {
+      "ref": "limitation:chk-refund",
+      "severity": "major",
+      "summary": "The contradiction check for the refund terms did not run.",
+      "instruction": "Tell the user the contradiction check of the refund section did not run; offer a re-check; do not rely on that section until then."
+     }
+    ]
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "Replace Wednesday with Tuesday first. The contradiction check of the refund section also did not run: tell the user and offer a re-check. One minor item can be fixed last.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a6",
+        "start": 3,
+        "end": 11
+       }
+      ],
+      "ref": "finding:a-minor",
+      "category": "contradicted",
+      "severity": "minor",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer, characters 3-11",
+      "problem": "The word is misspelled.",
+      "evidence": "Spelling check.",
+      "fix": "Correct the spelling of the marked word."
+     },
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a1",
+        "start": 40,
+        "end": 49
+       }
+      ],
+      "ref": "finding:z-edit",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer, characters 40-49",
+      "problem": "The answer says Wednesday; the task says Tuesday.",
+      "evidence": "The task states the weekday.",
+      "fix": "Replace Wednesday with Tuesday."
+     }
+    ],
+    "questions": [],
+    "limitations": [
+     {
+      "ref": "limitation:chk-refund",
+      "severity": "major",
+      "summary": "The contradiction check for the refund terms did not run.",
+      "instruction": "Tell the user the contradiction check of the refund section did not run; offer a re-check; do not rely on that section until then."
+     }
+    ]
+   }
+  },
+  {
+   "name": "equal_severity_tie_witness_first",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "Two dates need changes. Fix the first date, which decides this review, then the second; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:a",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer, characters 5-9",
+      "problem": "Wrong year.",
+      "evidence": "Task states the year.",
+      "fix": "Correct the year to the one in the task."
+     },
+     {
+      "ref": "finding:b",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer, characters 50-58",
+      "problem": "Wrong date.",
+      "evidence": "Task states the date.",
+      "fix": "Correct the date to the one in the task."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "Two dates need changes. Fix the first date, which decides this review, then the second; a re-check can follow.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a7",
+        "start": 5,
+        "end": 9
+       }
+      ],
+      "ref": "finding:a",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer, characters 5-9",
+      "problem": "Wrong year.",
+      "evidence": "Task states the year.",
+      "fix": "Correct the year to the one in the task."
+     },
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a8",
+        "start": 50,
+        "end": 58
+       }
+      ],
+      "ref": "finding:b",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer, characters 50-58",
+      "problem": "Wrong date.",
+      "evidence": "Task states the date.",
+      "fix": "Correct the date to the one in the task."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   }
+  }
+ ]
+}

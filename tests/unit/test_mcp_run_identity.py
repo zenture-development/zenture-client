@@ -179,7 +179,7 @@ async def test_run_rejects_invalid_explicit_identity_before_send(
         ("foreign", "idempotency_key_mismatch"),
         ("tool_missing", "idempotency_key_mismatch"),
         ("tool_foreign", "idempotency_key_mismatch"),
-        ("decode", "invalid_result_contract"),
+        ("decode", "client_outdated"),
         ("json", "invalid_result"),
         ("transport", "mcp_transport_unavailable"),
         ("typed", "capacity_unavailable"),

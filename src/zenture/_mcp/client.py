@@ -50,7 +50,7 @@ from zenture._mcp.wait import (
     wait_sync,
     with_server_wait,
 )
-from zenture.errors import ZentureMCPError, ZentureMCPProtocolError
+from zenture.errors import ZentureClientOutdatedError, ZentureMCPError, ZentureMCPProtocolError
 from zenture.validation_issues import safe_issues
 
 if TYPE_CHECKING:
@@ -239,7 +239,7 @@ def _parse_model(model: type[ModelT], payload: Mapping[str, object]) -> ModelT:
     try:
         return model.model_validate(payload)
     except ValidationError:
-        contract_error = ZentureMCPProtocolError("invalid_result_contract")
+        contract_error = ZentureClientOutdatedError()
     raise contract_error
 
 

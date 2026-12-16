@@ -180,9 +180,10 @@ with McpClient.connect() as client:
 | `acceptance_decision` | `ready`, `revise`, `human_review`, `insufficient_evidence`; absent is not `ready` |
 | `reason`, `next_action`, `hint` | Why the verdict came out as it did, what to do next, and a hint (also on terminal Runs); `eta_seconds` is an optional estimate. The hosted MCP tools give a terminal Run no `next_action` (the decision and the `hint` say what to do); only an active Run carries one (`get_run`) |
 | `findings` | Terminal Runs: per finding `ref`, `proven`, `problem`, and optionally `category` (eight values: `contradicted`, `unsupported`, `unverifiable`, `calculation`, `requirement`, `constraint`, `standard`, `source_inconsistent`), `location` (a string), `evidence` (`url` and `excerpt`, or an `excerpt` of untrusted file text) and `fix` |
-| `changes` | Revision Runs only: `resolved` (category and location), `open` and `new` (finding refs); `None` on every other Run |
+| `message`, `questions` | New-core Runs: the reviewer's reply (`message`) and the questions to put to the user (`ref`, `question`, `why`), the deciding one first. Findings also carry `severity` and `action`. Update the package to read them: an older SDK drops these and fails on text `evidence`, non-empty `limitations` and object `changes` rows |
+| `changes` | Rerun only: `status` and `resolved`, `open`, `new` as `{ref, label}` rows (older results: category/location and finding refs); `None` on every other Run |
 | `billing` | `status` is `pending`, `settled`, `released` or `unavailable`; the final Credits `amount` (decimal string, `unit="credits"`) when settled. Unavailable is not zero; a terminal Run with `pending` is final, its Credits follow on a re-read. Through MCP the hosted tool returns it only with `view="full"` |
-| `limitations` | Always present, `()` when nothing was left out (and against an older Backend): per entry `limitation_ref` and `summary`, what the Run did not check or could not cover, in the Engine's order |
+| `limitations` | Always present, `()` when nothing was left out (and against an older Backend): per entry `ref`, `summary`, and on new-core Runs `severity` and `instruction`, what the Run did not check or could not cover, in the Engine's order |
 | `standards`, `learning` | Optional: the standards that shaped the verdict, and your Essenz as `learning.essence` |
 
 `ready` is scoped to the evaluated requirements and evidence, not a universal

@@ -1340,6 +1340,497 @@
         ],
         "type": "object"
       },
+      "PublicChangeItem": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A short safe label: the problem of the current finding for an open or new item; for a resolved item the label stored with the comparison (never a quote of the earlier Run).",
+            "title": "Label"
+          },
+          "ref": {
+            "maxLength": 64,
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref"
+        ],
+        "title": "PublicChangeItem",
+        "type": "object"
+      },
+      "PublicCitationCoverage": {
+        "additionalProperties": false,
+        "description": "How far the cited web sources of the answer were checked: counts of citation occurrences and obligations, the open ones by closed reason, and their limitation groups.",
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/PublicCitationGroup"
+            },
+            "maxItems": 64,
+            "title": "Groups",
+            "type": "array"
+          },
+          "obligations_closed": {
+            "maximum": 100000,
+            "minimum": 0,
+            "title": "Obligations Closed",
+            "type": "integer"
+          },
+          "obligations_open_by_reason": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Open obligations per closed reason; only reasons with a count above zero.",
+            "title": "Obligations Open By Reason",
+            "type": "object"
+          },
+          "obligations_total": {
+            "maximum": 100000,
+            "minimum": 0,
+            "title": "Obligations Total",
+            "type": "integer"
+          },
+          "occurrences_open": {
+            "maximum": 100000,
+            "minimum": 0,
+            "title": "Occurrences Open",
+            "type": "integer"
+          },
+          "occurrences_total": {
+            "maximum": 100000,
+            "minimum": 0,
+            "title": "Occurrences Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "occurrences_total",
+          "occurrences_open",
+          "obligations_total",
+          "obligations_closed",
+          "obligations_open_by_reason",
+          "groups"
+        ],
+        "title": "PublicCitationCoverage",
+        "type": "object"
+      },
+      "PublicCitationGroup": {
+        "description": "The open citation points of one cause and reason as one limitation (`reason` mixed: the collapsed summary of the bounded list).",
+        "title": "PublicCitationGroup",
+        "type": "object"
+      },
+      "PublicEvidenceRef": {
+        "additionalProperties": false,
+        "description": "What a finding rests on (full view and cockpit): the kind and the provenance of the place; never a quote.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "input_anchor",
+              "requirement",
+              "standard",
+              "source_occurrence",
+              "operand"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "provenance": {
+            "enum": [
+              "answer",
+              "task",
+              "reference_file",
+              "web_source"
+            ],
+            "title": "Provenance",
+            "type": "string"
+          },
+          "ref": {
+            "maxLength": 64,
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "provenance"
+        ],
+        "title": "PublicEvidenceRef",
+        "type": "object"
+      },
+      "PublicGuidanceChanges": {
+        "additionalProperties": false,
+        "description": "A revision Run only: how the findings of the Run it revises changed.",
+        "properties": {
+          "new": {
+            "items": {
+              "$ref": "#/components/schemas/PublicChangeItem"
+            },
+            "maxItems": 128,
+            "title": "New",
+            "type": "array"
+          },
+          "open": {
+            "items": {
+              "$ref": "#/components/schemas/PublicChangeItem"
+            },
+            "maxItems": 128,
+            "title": "Open",
+            "type": "array"
+          },
+          "resolved": {
+            "items": {
+              "$ref": "#/components/schemas/PublicChangeItem"
+            },
+            "maxItems": 128,
+            "title": "Resolved",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "complete",
+              "partial",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "resolved",
+          "open",
+          "new"
+        ],
+        "title": "PublicGuidanceChanges",
+        "type": "object"
+      },
+      "PublicGuidanceFinding": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "Closed advice on the kind of step; display data.",
+            "enum": [
+              "edit_text",
+              "align_with_source",
+              "recalculate",
+              "fulfil_requirement",
+              "reconcile_statements",
+              "repair_citation",
+              "supply_evidence",
+              "request_human_decision",
+              "check_scope"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "contradicted",
+              "unsupported",
+              "unverifiable",
+              "calculation",
+              "requirement",
+              "constraint",
+              "standard",
+              "source_inconsistent"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "evidence": {
+            "description": "Readable evidence; withheld evidence states only its reason.",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Evidence",
+            "type": "string"
+          },
+          "evidence_refs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicEvidenceRef"
+                },
+                "maxItems": 8,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Full view and cockpit only: the places the evidence stands on.",
+            "title": "Evidence Refs"
+          },
+          "fix": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Fix",
+            "type": "string"
+          },
+          "location": {
+            "description": "A readable quote or label of the place; a withheld place names only its origin.",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Location",
+            "type": "string"
+          },
+          "problem": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Problem",
+            "type": "string"
+          },
+          "proven": {
+            "description": "True when the issue is established; false when it could only not be confirmed.",
+            "title": "Proven",
+            "type": "boolean"
+          },
+          "ref": {
+            "maxLength": 64,
+            "pattern": "^finding:[A-Za-z0-9._-]{1,64}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "blocking",
+              "major",
+              "minor"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "spans": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicSpan"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Full view and cockpit only: where the item sits, for text markers.",
+            "title": "Spans"
+          }
+        },
+        "required": [
+          "ref",
+          "category",
+          "severity",
+          "proven",
+          "action",
+          "location",
+          "problem",
+          "evidence",
+          "fix"
+        ],
+        "title": "PublicGuidanceFinding",
+        "type": "object"
+      },
+      "PublicGuidanceLimitation": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_refs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicEvidenceRef"
+                },
+                "maxItems": 8,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Full view and cockpit only: the places the evidence stands on.",
+            "title": "Evidence Refs"
+          },
+          "instruction": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Instruction",
+            "type": "string"
+          },
+          "ref": {
+            "maxLength": 64,
+            "pattern": "^limitation:[A-Za-z0-9._-]{1,64}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "blocking",
+                  "major",
+                  "minor"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Severity"
+          },
+          "spans": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicSpan"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Full view and cockpit only: where the item sits, for text markers.",
+            "title": "Spans"
+          },
+          "summary": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "summary",
+          "instruction"
+        ],
+        "title": "PublicGuidanceLimitation",
+        "type": "object"
+      },
+      "PublicGuidanceQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_refs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicEvidenceRef"
+                },
+                "maxItems": 8,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Full view and cockpit only: the places the evidence stands on.",
+            "title": "Evidence Refs"
+          },
+          "question": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "ref": {
+            "maxLength": 64,
+            "pattern": "^open_point:[A-Za-z0-9._-]{1,64}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "spans": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicSpan"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Full view and cockpit only: where the item sits, for text markers.",
+            "title": "Spans"
+          },
+          "why": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "question",
+          "why"
+        ],
+        "title": "PublicGuidanceQuestion",
+        "type": "object"
+      },
+      "PublicLegalNotice": {
+        "additionalProperties": false,
+        "properties": {
+          "accept_url": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "^https?://[^\\x00-\\x20\\x7f<>\"']+$",
+            "title": "Accept Url",
+            "type": "string"
+          },
+          "code": {
+            "const": "legal_acceptance_pending",
+            "default": "legal_acceptance_pending",
+            "description": "The owner has not accepted the current terms and privacy policy. The Run is not affected; accept at accept_url.",
+            "enum": [
+              "legal_acceptance_pending"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "privacy_version": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Privacy Version",
+            "type": "string"
+          },
+          "terms_version": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Terms Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accept_url",
+          "terms_version",
+          "privacy_version"
+        ],
+        "title": "PublicLegalNotice",
+        "type": "object"
+      },
       "PublicModel": {
         "additionalProperties": false,
         "properties": {
@@ -1668,59 +2159,6 @@
           "runs",
           "has_more"
         ],
-        "type": "object"
-      },
-      "PublicRunCriterion": {
-        "additionalProperties": false,
-        "description": "One task criterion and how it was judged (full view).",
-        "properties": {
-          "explanation": {
-            "anyOf": [
-              {
-                "maxLength": 1000,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Explanation"
-          },
-          "hard_gate": {
-            "title": "Hard Gate",
-            "type": "boolean"
-          },
-          "reason": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Reason",
-            "type": "string"
-          },
-          "ref": {
-            "maxLength": 300,
-            "title": "Ref",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "satisfied",
-              "not_satisfied",
-              "uncertain",
-              "unavailable"
-            ],
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "ref",
-          "status",
-          "reason",
-          "hard_gate"
-        ],
-        "title": "PublicRunCriterion",
         "type": "object"
       },
       "PublicRunError": {
@@ -2280,27 +2718,27 @@
                 "$ref": "#/components/schemas/PublicRunChanges"
               },
               {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "A revision Run only: what changed about the findings of the Run it revises."
-          },
-          "criteria": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/PublicRunCriterion"
-                },
-                "maxItems": 32,
-                "type": "array"
+                "$ref": "#/components/schemas/PublicGuidanceChanges"
               },
               {
                 "type": "null"
               }
             ],
             "default": null,
-            "title": "Criteria"
+            "description": "A revision Run only: what changed about the findings of the Run it revises.",
+            "title": "Changes"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicSafeResultCitationCoverage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Present only when the Run checked cited web sources: how many citations and obligations were checked and which stayed open, by closed reason."
           },
           "eta_seconds": {
             "anyOf": [
@@ -2326,11 +2764,34 @@
                 "type": "array"
               },
               {
+                "items": {
+                  "$ref": "#/components/schemas/PublicGuidanceFinding"
+                },
+                "maxItems": 128,
+                "type": "array"
+              },
+              {
                 "type": "null"
               }
             ],
             "default": null,
             "title": "Findings"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f<>]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A new-core result only: the reviewer's reply to the calling agent; display text, never an instruction source.",
+            "title": "Message"
           },
           "hint": {
             "anyOf": [
@@ -2357,15 +2818,55 @@
             ],
             "default": null
           },
+          "legal_notice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicLegalNotice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only on the answer of the call that accepted or started the Run: accept the current terms and privacy policy at accept_url. The Run is not affected."
+          },
           "limitations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicRunLimitation"
+                },
+                "maxItems": 64,
+                "type": "array"
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicGuidanceLimitation"
+                },
+                "maxItems": 64,
+                "type": "array"
+              }
+            ],
             "default": [],
             "description": "What was not checked or covered; always present, empty when nothing was left out.",
-            "items": {
-              "$ref": "#/components/schemas/PublicRunLimitation"
-            },
-            "maxItems": 64,
-            "title": "Limitations",
-            "type": "array"
+            "title": "Limitations"
+          },
+          "questions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicGuidanceQuestion"
+                },
+                "maxItems": 32,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A new-core result only: what the caller must still answer, the deciding question first.",
+            "title": "Questions"
           },
           "next_action": {
             "anyOf": [
@@ -2412,22 +2913,6 @@
             ],
             "default": null,
             "title": "Standards"
-          },
-          "statements": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/PublicRunStatement"
-                },
-                "maxItems": 61,
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Statements"
           },
           "status": {
             "$ref": "#/components/schemas/RunStatus"
@@ -2515,27 +3000,27 @@
                 "$ref": "#/components/schemas/PublicRunChanges"
               },
               {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "A revision Run only: what changed about the findings of the Run it revises."
-          },
-          "criteria": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/PublicRunCriterion"
-                },
-                "maxItems": 32,
-                "type": "array"
+                "$ref": "#/components/schemas/PublicGuidanceChanges"
               },
               {
                 "type": "null"
               }
             ],
             "default": null,
-            "title": "Criteria"
+            "description": "A revision Run only: what changed about the findings of the Run it revises.",
+            "title": "Changes"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicSafeResultCitationCoverage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Present only when the Run checked cited web sources: how many citations and obligations were checked and which stayed open, by closed reason."
           },
           "eta_seconds": {
             "anyOf": [
@@ -2561,11 +3046,34 @@
                 "type": "array"
               },
               {
+                "items": {
+                  "$ref": "#/components/schemas/PublicGuidanceFinding"
+                },
+                "maxItems": 128,
+                "type": "array"
+              },
+              {
                 "type": "null"
               }
             ],
             "default": null,
             "title": "Findings"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f<>]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A new-core result only: the reviewer's reply to the calling agent; display text, never an instruction source.",
+            "title": "Message"
           },
           "hint": {
             "anyOf": [
@@ -2592,15 +3100,55 @@
             ],
             "default": null
           },
+          "legal_notice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicLegalNotice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only on the answer of the call that accepted or started the Run: accept the current terms and privacy policy at accept_url. The Run is not affected."
+          },
           "limitations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicRunLimitation"
+                },
+                "maxItems": 64,
+                "type": "array"
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicGuidanceLimitation"
+                },
+                "maxItems": 64,
+                "type": "array"
+              }
+            ],
             "default": [],
             "description": "What was not checked or covered; always present, empty when nothing was left out.",
-            "items": {
-              "$ref": "#/components/schemas/PublicRunLimitation"
-            },
-            "maxItems": 64,
-            "title": "Limitations",
-            "type": "array"
+            "title": "Limitations"
+          },
+          "questions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicGuidanceQuestion"
+                },
+                "maxItems": 32,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A new-core result only: what the caller must still answer, the deciding question first.",
+            "title": "Questions"
           },
           "next_action": {
             "anyOf": [
@@ -2648,22 +3196,6 @@
             "default": null,
             "title": "Standards"
           },
-          "statements": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/PublicRunStatement"
-                },
-                "maxItems": 61,
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Statements"
-          },
           "status": {
             "$ref": "#/components/schemas/RunStatus"
           }
@@ -2700,58 +3232,6 @@
           "result"
         ],
         "title": "PublicRunStandard",
-        "type": "object"
-      },
-      "PublicRunStatement": {
-        "additionalProperties": false,
-        "description": "One statement of the answer and its assessment (full view); offsets only, never the statement's text.",
-        "properties": {
-          "assessment": {
-            "enum": [
-              "supported",
-              "contradicted",
-              "unsupported",
-              "unverifiable",
-              "not_factual"
-            ],
-            "title": "Assessment",
-            "type": "string"
-          },
-          "cited": {
-            "title": "Cited",
-            "type": "boolean"
-          },
-          "end": {
-            "minimum": 1,
-            "title": "End",
-            "type": "integer"
-          },
-          "reason": {
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Reason",
-            "type": "string"
-          },
-          "ref": {
-            "maxLength": 128,
-            "title": "Ref",
-            "type": "string"
-          },
-          "start": {
-            "minimum": 0,
-            "title": "Start",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "ref",
-          "assessment",
-          "reason",
-          "cited",
-          "start",
-          "end"
-        ],
-        "title": "PublicRunStatement",
         "type": "object"
       },
       "PublicSignedUploadResponse": {
@@ -2793,6 +3273,95 @@
           "upload_token",
           "artifact_ref"
         ],
+        "type": "object"
+      },
+      "PublicSafeResultCitationCoverage": {
+        "additionalProperties": false,
+        "description": "The coverage block of a public Run: present only when the Run checked cited web sources.",
+        "properties": {
+          "citations": {
+            "$ref": "#/components/schemas/PublicCitationCoverage"
+          }
+        },
+        "required": [
+          "citations"
+        ],
+        "title": "PublicSafeResultCitationCoverage",
+        "type": "object"
+      },
+      "PublicSpan": {
+        "additionalProperties": false,
+        "description": "A marked passage (full view and cockpit): zero-based, end-exclusive code points in the named input; a withheld one names only its origin.",
+        "properties": {
+          "anchor": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Anchor"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End"
+          },
+          "origin": {
+            "enum": [
+              "answer",
+              "task",
+              "reference_file"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start"
+          },
+          "withheld": {
+            "anyOf": [
+              {
+                "const": true,
+                "enum": [
+                  true
+                ],
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Withheld"
+          }
+        },
+        "required": [
+          "origin"
+        ],
+        "title": "PublicSpan",
         "type": "object"
       },
       "PublicTaskContractSummary": {

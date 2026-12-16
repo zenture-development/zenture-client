@@ -1,0 +1,309 @@
+{
+ "fixture": "Public answer of f3_withholding: `summary` is the public Run read, terminal event and cockpit (without markers); `full` adds spans and evidence_refs per item (full view, cockpit).",
+ "cases": [
+  {
+   "name": "answer_withheld",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "One passage of the answer needs a correction; its wording is withheld. Correct the flagged passage; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:w-answer",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer",
+      "problem": "A statement contradicts its basis; the passage is withheld.",
+      "evidence": "The passage is withheld from this result.",
+      "fix": "Review the answer for the flagged passage and correct it."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "One passage of the answer needs a correction; its wording is withheld. Correct the flagged passage; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:w-answer",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer",
+      "problem": "A statement contradicts its basis; the passage is withheld.",
+      "evidence": "The passage is withheld from this result.",
+      "fix": "Review the answer for the flagged passage and correct it."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   }
+  },
+  {
+   "name": "task_withheld_paired_with_safe_answer_half",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "A marked claim of the answer disagrees with the supplied passage. Align the claim with that passage; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:w-task",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "align_with_source",
+      "location": "answer, characters 10-30 | task",
+      "problem": "A statement contradicts its basis; the passage is withheld.",
+      "evidence": "The supplied passage is withheld from this result.",
+      "fix": "Compare the flagged claim with the material you supplied and align it."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "A marked claim of the answer disagrees with the supplied passage. Align the claim with that passage; a re-check can follow.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a1",
+        "start": 10,
+        "end": 30
+       }
+      ],
+      "ref": "finding:w-task",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "align_with_source",
+      "location": "answer, characters 10-30 | task",
+      "problem": "A statement contradicts its basis; the passage is withheld.",
+      "evidence": "The supplied passage is withheld from this result.",
+      "fix": "Compare the flagged claim with the material you supplied and align it."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   }
+  },
+  {
+   "name": "reference_file_withheld",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "A marked claim of the answer disagrees with the reference file. Align the claim with the file; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:w-file",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "align_with_source",
+      "location": "answer, characters 100-120 | reference file",
+      "problem": "A statement contradicts its basis; the passage is withheld.",
+      "evidence": "The file passage is withheld from this result.",
+      "fix": "Compare the flagged claim with the material you supplied and align it."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "A marked claim of the answer disagrees with the reference file. Align the claim with the file; a re-check can follow.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a2",
+        "start": 100,
+        "end": 120
+       }
+      ],
+      "ref": "finding:w-file",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "align_with_source",
+      "location": "answer, characters 100-120 | reference file",
+      "problem": "A statement contradicts its basis; the passage is withheld.",
+      "evidence": "The file passage is withheld from this result.",
+      "fix": "Compare the flagged claim with the material you supplied and align it."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   }
+  },
+  {
+   "name": "web_source_withheld_keeps_opaque_ref",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "A claim does not match its cited source. Check the claim against that source and correct it; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:w-web",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "align_with_source",
+      "location": "answer, characters 200-230",
+      "problem": "A statement contradicts its basis; the passage is withheld.",
+      "evidence": "The source passage is withheld from this result.",
+      "fix": "Compare the flagged claim with the material you supplied and align it."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "A claim does not match its cited source. Check the claim against that source and correct it; a re-check can follow.",
+    "findings": [
+     {
+      "spans": [
+       {
+        "origin": "answer",
+        "anchor": "a3",
+        "start": 200,
+        "end": 230
+       }
+      ],
+      "ref": "finding:w-web",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "align_with_source",
+      "location": "answer, characters 200-230",
+      "problem": "A statement contradicts its basis; the passage is withheld.",
+      "evidence": "The source passage is withheld from this result.",
+      "fix": "Compare the flagged claim with the material you supplied and align it."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   }
+  },
+  {
+   "name": "paired_contradiction_one_half_withheld",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "Two statements of the answer conflict, and one of them is withheld. Reconcile them so that only one version remains; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:w-pair",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "reconcile_statements",
+      "location": "answer | answer",
+      "problem": "A statement contradicts its basis; the passage is withheld.",
+      "evidence": "Neither statement may be shown, so neither is reconstructed.",
+      "fix": "Check the answer for two statements that conflict and make them agree."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "Two statements of the answer conflict, and one of them is withheld. Reconcile them so that only one version remains; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:w-pair",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "reconcile_statements",
+      "location": "answer | answer",
+      "problem": "A statement contradicts its basis; the passage is withheld.",
+      "evidence": "Neither statement may be shown, so neither is reconstructed.",
+      "fix": "Check the answer for two statements that conflict and make them agree."
+     }
+    ],
+    "questions": [],
+    "limitations": []
+   }
+  },
+  {
+   "name": "rerun_with_marker_still_present_stays_suppressed",
+   "summary": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The flagged passage still needs a correction; its wording stays withheld. Correct it; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:w-answer",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer",
+      "problem": "A statement contradicts its basis; the passage is withheld.",
+      "evidence": "The passage stays withheld from this result.",
+      "fix": "Review the answer for the flagged passage and correct it."
+     }
+    ],
+    "questions": [],
+    "limitations": [],
+    "changes": {
+     "status": "complete",
+     "resolved": [],
+     "open": [
+      {
+       "ref": "finding:w-answer",
+       "label": "A statement contradicts its basis; the passage is withheld."
+      }
+     ],
+     "new": []
+    }
+   },
+   "full": {
+    "acceptance_decision": "revise",
+    "reason": "actionable_findings_present",
+    "message": "The flagged passage still needs a correction; its wording stays withheld. Correct it; a re-check can follow.",
+    "findings": [
+     {
+      "ref": "finding:w-answer",
+      "category": "contradicted",
+      "severity": "major",
+      "proven": true,
+      "action": "edit_text",
+      "location": "answer",
+      "problem": "A statement contradicts its basis; the passage is withheld.",
+      "evidence": "The passage stays withheld from this result.",
+      "fix": "Review the answer for the flagged passage and correct it."
+     }
+    ],
+    "questions": [],
+    "limitations": [],
+    "changes": {
+     "status": "complete",
+     "resolved": [],
+     "open": [
+      {
+       "ref": "finding:w-answer",
+       "label": "A statement contradicts its basis; the passage is withheld."
+      }
+     ],
+     "new": []
+    }
+   }
+  }
+ ]
+}

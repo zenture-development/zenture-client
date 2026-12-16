@@ -8,6 +8,7 @@ from urllib.parse import quote
 from pydantic import ValidationError
 
 from zenture.errors import (
+    ZentureClientOutdatedError,
     ZenturePollingStoppedError,
     ZenturePollingTimeoutError,
     ZentureResponseError,
@@ -33,13 +34,11 @@ def reference_file_body(reference_file: str | None) -> dict[str, str] | None:
 def parse_response(model_type: type[ModelT], payload: object) -> ModelT:
     """Validate a public API response against a client contract model."""
 
-    response_error: ZentureResponseError | None = None
+    response_error: ZentureClientOutdatedError | None = None
     try:
         return model_type.model_validate(payload)
     except ValidationError:
-        response_error = ZentureResponseError(
-            "Public API response did not match the expected schema."
-        )
+        response_error = ZentureClientOutdatedError()
     raise response_error
 
 

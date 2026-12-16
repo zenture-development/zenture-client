@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any, cast, get_args
 
 import pytest
-from _retired_in_model import RETIRED_IN_MODEL, assert_still_in_artifact
 
 from zenture._contract.models import PublicRunEvent
 from zenture._contract.run_read import (
@@ -82,29 +81,48 @@ def _model_enums(annotation: Any) -> set[Any]:
     return values
 
 
+# One tolerant model reads both the older result shape and the current public answer: it stands for
+# the schemas of both shapes (fields are their union, required fields their intersection).
+SCHEMAS_OF_MODEL: dict[str, tuple[str, ...]] = {
+    "PublicRunFinding": ("PublicRunFinding", "PublicGuidanceFinding"),
+    "PublicRunChanges": ("PublicRunChanges", "PublicGuidanceChanges"),
+}
+
+
+def _schemas_of(name: str) -> list[dict[str, Any]]:
+    schemas = _schemas()
+    return [schemas[schema_name] for schema_name in SCHEMAS_OF_MODEL.get(name, (name,))]
+
+
 @pytest.mark.parametrize("name", sorted(RUN_READ_MODELS))
 def test_run_read_model_fields_and_required_equal_the_openapi_schema(name: str) -> None:
-    assert_still_in_artifact(_schemas())
-    schema = _schemas()[name]
+    served = _schemas_of(name)
     model = RUN_READ_MODELS[name]
-    assert set(model.model_fields) == set(schema["properties"]) - RETIRED_IN_MODEL.get(name, set())
+    served_fields: set[str] = set()
+    served_required: set[str] = set(served[0].get("required", []))
+    for schema in served:
+        served_fields |= set(schema["properties"])
+        served_required &= set(schema.get("required", []))
+    assert set(model.model_fields) == served_fields
     required = {field for field, info in model.model_fields.items() if info.is_required()}
-    assert required == set(schema.get("required", []))
+    assert required == served_required
 
 
 @pytest.mark.parametrize("name", sorted(RUN_READ_MODELS))
 def test_run_read_model_enums_equal_the_openapi_schema(name: str) -> None:
     schemas = _schemas()
-    schema = schemas[name]
     for field, info in RUN_READ_MODELS[name].model_fields.items():
-        property_schema: Any = schema["properties"][field]
-        ref = property_schema.get("$ref") or next(
-            (o["$ref"] for o in property_schema.get("anyOf", []) if "$ref" in o), None
-        )
-        if ref is not None:  # a named enum is compared as such; a named model has its own test
-            target = schemas[ref.rsplit("/", 1)[1]]
-            property_schema = target if "enum" in target else {}
-        assert _model_enums(info.annotation) == _schema_enums(property_schema), f"{name}.{field}"
+        served_enums: set[Any] = set()
+        for schema in _schemas_of(name):
+            property_schema: Any = schema["properties"].get(field, {})
+            ref = property_schema.get("$ref") or next(
+                (o["$ref"] for o in property_schema.get("anyOf", []) if "$ref" in o), None
+            )
+            if ref is not None:  # a named enum is compared as such; a named model has its own test
+                target = schemas[ref.rsplit("/", 1)[1]]
+                property_schema = target if "enum" in target else {}
+            served_enums |= _schema_enums(property_schema)
+        assert _model_enums(info.annotation) == served_enums, f"{name}.{field}"
 
 
 def test_run_status_enum_equals_the_public_run_status() -> None:
