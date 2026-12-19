@@ -7,7 +7,14 @@ import pytest
 from pydantic import ValidationError
 
 from zenture import ZentureClient
-from zenture._contract import PublicRunResponse
+from zenture._contract import (
+    PublicChangeItem,
+    PublicGuidanceChanges,
+    PublicGuidanceFinding,
+    PublicGuidanceLimitation,
+    PublicRunFinding,
+    PublicRunResponse,
+)
 
 RUN_ID = "run_33333333333343338333333333333333"
 STANDARD_ID = "11111111-1111-4111-8111-111111111111"
@@ -59,6 +66,8 @@ def test_a_terminal_run_exposes_the_lean_verdict_fields() -> None:
     )
     assert run.findings is not None
     web, file = run.findings
+    assert isinstance(web, PublicRunFinding)
+    assert isinstance(file, PublicRunFinding)
     assert (web.category, web.proven, web.fix) == (
         "unsupported",
         True,
@@ -95,30 +104,90 @@ def test_a_non_terminal_run_carries_only_status_next_action_hint_and_eta() -> No
     assert (run.next_action, run.eta_seconds) == ("get_run", 40)
 
 
-def test_the_full_view_adds_criteria_and_statements() -> None:
-    run = PublicRunResponse.model_validate(
-        {
-            **_terminal(),
-            "criteria": [
-                {"ref": "c1", "status": "not_satisfied", "reason": "missing", "hard_gate": True}
-            ],
-            "statements": [
-                {
-                    "ref": "s1",
-                    "assessment": "unsupported",
-                    "reason": "no_source",
-                    "cited": False,
-                    "start": 0,
-                    "end": 9,
-                }
-            ],
-        }
-    )
+def _guidance() -> dict[str, object]:
+    span = {"origin": "answer", "start": 0, "end": 9}
+    evidence_ref = {"kind": "input_anchor", "ref": "anchor:1", "provenance": "answer"}
+    return {
+        "message": "Two figures need a source before this can go out.",
+        "findings": [
+            {
+                "ref": "finding:g1",
+                "category": "unsupported",
+                "severity": "blocking",
+                "action": "supply_evidence",
+                "proven": True,
+                "problem": "The revenue figure has no source.",
+                "location": "paragraph 2",
+                "evidence": "No cited source states 4.2 million.",
+                "fix": "Cite the filing or remove the figure.",
+                "spans": [span],
+                "evidence_refs": [evidence_ref],
+            }
+        ],
+        "limitations": [
+            {
+                "ref": "limitation:l1",
+                "summary": "The attached table was not read.",
+                "instruction": "Paste the table as text.",
+            }
+        ],
+        "questions": [
+            {"ref": "open_point:q1", "question": "Which fiscal year?", "why": "Two years differ."}
+        ],
+        "legal_notice": {
+            "accept_url": "https://ai.zenture.app/legal",
+            "terms_version": "2026-12",
+            "privacy_version": "2026-12",
+        },
+        "coverage": {
+            "citations": {
+                "occurrences_total": 3,
+                "occurrences_open": 1,
+                "obligations_total": 3,
+                "obligations_closed": 2,
+                "obligations_open_by_reason": {"source_unreachable": 1},
+                "groups": [{"reason": "source_unreachable"}],
+            }
+        },
+        "changes": {
+            "status": "partial",
+            "resolved": [{"ref": "finding:f0", "label": "Old figure"}],
+            "open": [{"ref": "finding:g1"}],
+            "new": [],
+        },
+    }
 
-    assert run.criteria is not None
-    assert run.criteria[0].hard_gate is True
-    assert run.statements is not None
-    assert (run.statements[0].start, run.statements[0].end) == (0, 9)
+
+def test_a_guidance_run_exposes_findings_questions_message_coverage_and_changes() -> None:
+    run = PublicRunResponse.model_validate({**_terminal(), **_guidance()})
+
+    assert run.message == "Two figures need a source before this can go out."
+    assert run.findings is not None
+    first = run.findings[0]
+    assert isinstance(first, PublicGuidanceFinding)
+    assert first.action == "supply_evidence"
+    assert first.evidence_refs is not None
+    assert first.evidence_refs[0].kind == "input_anchor"
+    limitation = run.limitations[0]
+    assert isinstance(limitation, PublicGuidanceLimitation)
+    assert limitation.instruction == "Paste the table as text."
+    assert run.questions is not None
+    assert run.questions[0].question == "Which fiscal year?"
+    assert run.coverage is not None
+    assert run.coverage.citations.obligations_open_by_reason == {"source_unreachable": 1}
+    assert run.legal_notice is not None
+    assert run.legal_notice.code == "legal_acceptance_pending"
+    assert isinstance(run.changes, PublicGuidanceChanges)
+    assert run.changes.status == "partial"
+    assert run.changes.resolved[0].label == "Old figure"
+
+
+def test_the_legacy_read_has_no_guidance_parts_and_criteria_are_gone() -> None:
+    run = PublicRunResponse.model_validate(_terminal())
+
+    assert (run.message, run.questions, run.coverage) == (None, None, None)
+    assert not hasattr(run, "criteria")
+    assert not hasattr(run, "statements")
 
 
 def test_a_revision_run_exposes_what_changed_about_its_predecessor_findings() -> None:
@@ -134,7 +203,11 @@ def test_a_revision_run_exposes_what_changed_about_its_predecessor_findings() ->
     )
 
     assert run.changes is not None
-    assert [(r.category, r.location) for r in run.changes.resolved] == [("calculation", "table 1")]
+    assert not isinstance(run.changes, PublicGuidanceChanges)
+    resolved = run.changes.resolved
+    assert [(r.category, r.location) for r in resolved if not isinstance(r, PublicChangeItem)] == [
+        ("calculation", "table 1")
+    ]
     assert (run.changes.open, run.changes.new) == (("finding:f1",), ())
     assert PublicRunResponse.model_validate(_terminal()).changes is None
 
@@ -159,6 +232,9 @@ def test_a_revision_run_exposes_what_changed_about_its_predecessor_findings() ->
         {"billing": {"status": "settled", "amount": "1,5"}},
         {"standards": [{"standard_id": STANDARD_ID, "result": "not_applied"}]},
         {"status": "unknown"},
+        {"questions": [{"ref": "finding:q1", "question": "Q?", "why": "W"}]},
+        {"message": "<b>bold</b>"},
+        {"coverage": {"citations": {"occurrences_total": 1}}},
     ],
 )
 def test_values_outside_the_published_contract_are_rejected(patch: dict[str, object]) -> None:

@@ -572,7 +572,7 @@ class RunsResource:
         """Read one owned Run and return PublicRunResponse directly.
 
         run_id is the identifier from run/create/list. view="summary" is the default
-        for progress; view="full" adds criteria and per-statement assessments.
+        for progress; view="full" adds spans and evidence_refs to guidance items.
         Terminal Runs carry acceptance_decision, reason, next_action, hint and findings. Invalid ID/view raises ValueError; malformed or
         foreign-ID responses raise ZentureResponseError; API errors are typed.
         _timeout is reserved for the client polling budget; ordinary callers omit it.
@@ -729,7 +729,7 @@ class RunsResource:
 
         Returns terminal states including failed/cancelled/expired/budget_exhausted,
         not just completed. billing.status may be pending: re-read with get() for
-        the final amount; get(view="full") adds criteria and statements; check
+        the final amount; get(view="full") adds spans and evidence_refs; check
         acceptance_decision, reason and findings. Timeout/stop raise
         ZenturePollingTimeoutError/ZenturePollingStoppedError with the Run ID in
         operation_id; retain it and read the same Run later. Never start a replacement.

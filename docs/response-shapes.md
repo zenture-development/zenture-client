@@ -371,15 +371,9 @@ Schema: `PublicRunResponse`
       "example"
     ]
   },
-  "criteria": [
-    {
-      "explanation": "example",
-      "hard_gate": "example",
-      "reason": "example",
-      "ref": "example",
-      "status": "active"
-    }
-  ],
+  "coverage": {
+    "citations": "example"
+  },
   "eta_seconds": 1,
   "findings": [
     {
@@ -396,29 +390,35 @@ Schema: `PublicRunResponse`
   "learning": {
     "essence": "example"
   },
+  "legal_notice": {
+    "accept_url": "example",
+    "code": "legal_acceptance_pending",
+    "privacy_version": "example",
+    "terms_version": "example"
+  },
   "limitations": [
     {
       "limitation_ref": "example",
       "summary": "example"
     }
   ],
+  "message": "Example response message.",
   "next_action": "example",
+  "questions": [
+    {
+      "evidence_refs": "example",
+      "question": "example",
+      "ref": "example",
+      "spans": "example",
+      "why": "example"
+    }
+  ],
   "reason": "example",
   "run_id": "example",
   "standards": [
     {
       "result": "example",
       "standard_id": "example"
-    }
-  ],
-  "statements": [
-    {
-      "assessment": "example",
-      "cited": "example",
-      "end": "example",
-      "reason": "example",
-      "ref": "example",
-      "start": "example"
     }
   ],
   "status": "created"
@@ -448,15 +448,9 @@ Schema: `PublicRunResponse`
       "example"
     ]
   },
-  "criteria": [
-    {
-      "explanation": "example",
-      "hard_gate": "example",
-      "reason": "example",
-      "ref": "example",
-      "status": "active"
-    }
-  ],
+  "coverage": {
+    "citations": "example"
+  },
   "eta_seconds": 1,
   "findings": [
     {
@@ -473,29 +467,35 @@ Schema: `PublicRunResponse`
   "learning": {
     "essence": "example"
   },
+  "legal_notice": {
+    "accept_url": "example",
+    "code": "legal_acceptance_pending",
+    "privacy_version": "example",
+    "terms_version": "example"
+  },
   "limitations": [
     {
       "limitation_ref": "example",
       "summary": "example"
     }
   ],
+  "message": "Example response message.",
   "next_action": "example",
+  "questions": [
+    {
+      "evidence_refs": "example",
+      "question": "example",
+      "ref": "example",
+      "spans": "example",
+      "why": "example"
+    }
+  ],
   "reason": "example",
   "run_id": "example",
   "standards": [
     {
       "result": "example",
       "standard_id": "example"
-    }
-  ],
-  "statements": [
-    {
-      "assessment": "example",
-      "cited": "example",
-      "end": "example",
-      "reason": "example",
-      "ref": "example",
-      "start": "example"
     }
   ],
   "status": "created"
@@ -551,6 +551,12 @@ Schema: `PrepareRunResponse`
   "expires_at": "example",
   "guest_slot_cost": "example",
   "inferred_work_type": "example",
+  "legal_notice": {
+    "accept_url": "example",
+    "code": "legal_acceptance_pending",
+    "privacy_version": "example",
+    "terms_version": "example"
+  },
   "maximum_credits": "example",
   "planned_checks": [
     "example"
@@ -607,15 +613,9 @@ Schema: `PublicRunResponse`
       "example"
     ]
   },
-  "criteria": [
-    {
-      "explanation": "example",
-      "hard_gate": "example",
-      "reason": "example",
-      "ref": "example",
-      "status": "active"
-    }
-  ],
+  "coverage": {
+    "citations": "example"
+  },
   "eta_seconds": 1,
   "findings": [
     {
@@ -632,29 +632,35 @@ Schema: `PublicRunResponse`
   "learning": {
     "essence": "example"
   },
+  "legal_notice": {
+    "accept_url": "example",
+    "code": "legal_acceptance_pending",
+    "privacy_version": "example",
+    "terms_version": "example"
+  },
   "limitations": [
     {
       "limitation_ref": "example",
       "summary": "example"
     }
   ],
+  "message": "Example response message.",
   "next_action": "example",
+  "questions": [
+    {
+      "evidence_refs": "example",
+      "question": "example",
+      "ref": "example",
+      "spans": "example",
+      "why": "example"
+    }
+  ],
   "reason": "example",
   "run_id": "example",
   "standards": [
     {
       "result": "example",
       "standard_id": "example"
-    }
-  ],
-  "statements": [
-    {
-      "assessment": "example",
-      "cited": "example",
-      "end": "example",
-      "reason": "example",
-      "ref": "example",
-      "start": "example"
     }
   ],
   "status": "created"
@@ -706,15 +712,9 @@ Schema: `PublicRunResponse`
       "example"
     ]
   },
-  "criteria": [
-    {
-      "explanation": "example",
-      "hard_gate": "example",
-      "reason": "example",
-      "ref": "example",
-      "status": "active"
-    }
-  ],
+  "coverage": {
+    "citations": "example"
+  },
   "eta_seconds": 1,
   "findings": [
     {
@@ -731,29 +731,35 @@ Schema: `PublicRunResponse`
   "learning": {
     "essence": "example"
   },
+  "legal_notice": {
+    "accept_url": "example",
+    "code": "legal_acceptance_pending",
+    "privacy_version": "example",
+    "terms_version": "example"
+  },
   "limitations": [
     {
       "limitation_ref": "example",
       "summary": "example"
     }
   ],
+  "message": "Example response message.",
   "next_action": "example",
+  "questions": [
+    {
+      "evidence_refs": "example",
+      "question": "example",
+      "ref": "example",
+      "spans": "example",
+      "why": "example"
+    }
+  ],
   "reason": "example",
   "run_id": "example",
   "standards": [
     {
       "result": "example",
       "standard_id": "example"
-    }
-  ],
-  "statements": [
-    {
-      "assessment": "example",
-      "cited": "example",
-      "end": "example",
-      "reason": "example",
-      "ref": "example",
-      "start": "example"
     }
   ],
   "status": "created"
@@ -798,6 +804,7 @@ Schema: `PublicRunEventsResponse`
       "run_id": "example",
       "sequence": 1,
       "status": "queued",
+      "summary": "example",
       "terminal_refs": [
         "example"
       ],
@@ -883,15 +890,9 @@ Schema: `PublicRunOutcomeResponse`
       "example"
     ]
   },
-  "criteria": [
-    {
-      "explanation": "example",
-      "hard_gate": "example",
-      "reason": "example",
-      "ref": "example",
-      "status": "active"
-    }
-  ],
+  "coverage": {
+    "citations": "example"
+  },
   "eta_seconds": 1,
   "findings": [
     {
@@ -908,29 +909,35 @@ Schema: `PublicRunOutcomeResponse`
   "learning": {
     "essence": "example"
   },
+  "legal_notice": {
+    "accept_url": "example",
+    "code": "legal_acceptance_pending",
+    "privacy_version": "example",
+    "terms_version": "example"
+  },
   "limitations": [
     {
       "limitation_ref": "example",
       "summary": "example"
     }
   ],
+  "message": "Example response message.",
   "next_action": "example",
+  "questions": [
+    {
+      "evidence_refs": "example",
+      "question": "example",
+      "ref": "example",
+      "spans": "example",
+      "why": "example"
+    }
+  ],
   "reason": "example",
   "run_id": "example",
   "standards": [
     {
       "result": "example",
       "standard_id": "example"
-    }
-  ],
-  "statements": [
-    {
-      "assessment": "example",
-      "cited": "example",
-      "end": "example",
-      "reason": "example",
-      "ref": "example",
-      "start": "example"
     }
   ],
   "status": "created"
@@ -1219,7 +1226,7 @@ Base URL: `https://api.zenture.app/v1`
 
 Developer docs: `https://www.zenture.app/en/developers`
 
-Python client (`python -m pip install --upgrade zenture==1.2.4`): [zenture-development/zenture-client](https://github.com/zenture-development/zenture-client)
+Python client (`python -m pip install --upgrade zenture==1.2.1`): [zenture-development/zenture-client](https://github.com/zenture-development/zenture-client)
 ```
 
 ### `POST /v1/input-wizard`
@@ -1613,7 +1620,6 @@ Stable public gateway error codes are:
 - `proposal_hash_mismatch`
 - `predecessor_run_invalid`
 - `account_required`
-- `legal_consent_required`
 - `artifact_required`
 - `artifact_ambiguous`
 - `artifact_unavailable`
