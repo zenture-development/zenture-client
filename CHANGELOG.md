@@ -15,7 +15,9 @@ state.
   `changes` accept the guidance shape (`PublicGuidanceFinding`, `PublicGuidanceLimitation`, `PublicGuidanceChanges`,
   with `PublicSpan` and `PublicEvidenceRef` on the full view) next to the existing one, which is unchanged.
   `PublicRunEvent` gains `summary` (terminal events only). New types: `PublicGuidanceQuestion`, `PublicChangeItem`,
-  `PublicCitationCoverage`, `PublicSafeResultCitationCoverage`.
+  `PublicCitationCoverage`, `PublicSafeResultCitationCoverage`, `PublicLegalNotice`.
+  Because `findings`, `limitations` and `changes` are now unions of the guidance and the old shapes, static-typed
+  consumers must narrow the type (for example with `isinstance`).
 
 - `PublicRunResponse` gains `limitations`: a tuple of `PublicRunLimitation` (`limitation_ref`, `summary`) stating what
   the Run did not check or could not cover, in the Engine's order. Always present; `()` when nothing was left out or
