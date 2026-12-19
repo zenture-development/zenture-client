@@ -8,10 +8,21 @@ state.
 
 ## Unreleased
 
+- Breaking (follows Backend main 08a38a9c through the Gateway contract): `PublicRunResponse` no longer has `criteria`
+  and `statements`; `PublicRunCriterion` and `PublicRunStatement` are removed. `PublicErrorCode.LEGAL_CONSENT_REQUIRED`
+  is removed (terms acceptance never blocks a Run; see `legal_notice`).
+- `PublicRunResponse` gains `questions`, `message`, `coverage` and `legal_notice`. `findings`, `limitations` and
+  `changes` accept the guidance shape (`PublicGuidanceFinding`, `PublicGuidanceLimitation`, `PublicGuidanceChanges`,
+  with `PublicSpan` and `PublicEvidenceRef` on the full view) next to the existing one, which is unchanged.
+  `PublicRunEvent` gains `summary` (terminal events only). New types: `PublicGuidanceQuestion`, `PublicChangeItem`,
+  `PublicCitationCoverage`, `PublicSafeResultCitationCoverage`, `PublicLegalNotice`.
+  Because `findings`, `limitations` and `changes` are now unions of the guidance and the old shapes, static-typed
+  consumers must narrow the type (for example with `isinstance`).
+
 - `PublicRunResponse` gains `limitations`: a tuple of `PublicRunLimitation` (`limitation_ref`, `summary`) stating what
   the Run did not check or could not cover, in the Engine's order. Always present; `()` when nothing was left out or
   the Backend predates the field. The committed OpenAPI artifact and `docs/response-shapes.md` follow the Gateway
-  contract (which also adds `legal_notice`, ignored by the models).
+  contract.
 
 ## 1.2.4 (2026-11-21)
 

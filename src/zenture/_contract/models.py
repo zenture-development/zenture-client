@@ -18,7 +18,7 @@ from pydantic import (
 
 from zenture._contract.response_base import RunResponseModel as _RunResponseModel
 from zenture._contract.response_base import coerce_tuple as _coerce_tuple
-from zenture._contract.run_read import PublicDecision, RunStatus
+from zenture._contract.run_read import PublicDecision, PublicRunResponse, RunStatus
 from zenture._contract.run_references import (
     RUN_CURSOR_PATTERN,
     validate_run_cursor,
@@ -62,7 +62,6 @@ class PublicErrorCode(StrEnum):
     PROPOSAL_HASH_MISMATCH = "proposal_hash_mismatch"
     PREDECESSOR_RUN_INVALID = "predecessor_run_invalid"
     ACCOUNT_REQUIRED = "account_required"
-    LEGAL_CONSENT_REQUIRED = "legal_consent_required"
     ARTIFACT_REQUIRED = "artifact_required"
     ARTIFACT_AMBIGUOUS = "artifact_ambiguous"
     ARTIFACT_UNAVAILABLE = "artifact_unavailable"
@@ -803,6 +802,7 @@ class PublicRunEvent(_RunResponseModel):
     estimated_completion_seconds: dict[str, int] | None = None
     terminal_refs: tuple[str, ...] = Field(default_factory=tuple, max_length=8)
     event_cursor: str = Field(min_length=1, max_length=512, pattern=RUN_CURSOR_PATTERN.pattern)
+    summary: PublicRunResponse | None = None
 
     @field_validator("event_cursor", mode="before")
     @classmethod

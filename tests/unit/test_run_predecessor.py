@@ -209,12 +209,12 @@ def test_async_create_and_run_send_the_predecessor() -> None:
 
 
 @pytest.mark.parametrize("path_failure", ["prepare", "create"])
-def test_missing_legal_consent_is_a_typed_non_retried_403(path_failure: str) -> None:
+def test_a_missing_account_is_a_typed_non_retried_403(path_failure: str) -> None:
     calls: list[str] = []
     envelope = {
         "error": {
-            "code": "legal_consent_required",
-            "message": "Accept the current Terms and Privacy Policy.",
+            "code": "account_required",
+            "message": "Sign in to continue.",
         },
         "request_id": "req_00000000000000000000000000000000",
     }
@@ -245,7 +245,8 @@ def test_missing_legal_consent_is_a_typed_non_retried_403(path_failure: str) -> 
             call()
     finally:
         client.close()
-    assert caught.value.error_code == "legal_consent_required"
+    assert caught.value.error_code == "account_required"
     assert caught.value.status_code == 403
-    assert PublicErrorCode("legal_consent_required") is PublicErrorCode.LEGAL_CONSENT_REQUIRED
+    assert PublicErrorCode("account_required") is PublicErrorCode.ACCOUNT_REQUIRED
+    assert "legal_consent_required" not in {code.value for code in PublicErrorCode}
     assert len(calls) == 1

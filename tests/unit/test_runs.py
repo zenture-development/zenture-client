@@ -109,6 +109,32 @@ def test_public_run_event_accepts_lifecycle_statuses(status: str) -> None:
     assert event.status == status
 
 
+def test_a_terminal_run_event_carries_the_same_summary_a_run_read_returns() -> None:
+    event = PublicRunEvent.model_validate(
+        {
+            "type": "run.event",
+            "event_id": "event_terminal",
+            "run_id": RUN_ID,
+            "sequence": 4,
+            "status": "completed",
+            "message_key": "run.status.completed",
+            "event_cursor": "cursor_terminal",
+            "summary": {
+                "run_id": RUN_ID,
+                "status": "completed",
+                "acceptance_decision": "ready",
+                "message": "Nothing to fix.",
+            },
+        }
+    )
+
+    assert event.summary is not None
+    assert (event.summary.acceptance_decision, event.summary.message) == (
+        "ready",
+        "Nothing to fix.",
+    )
+
+
 def test_public_run_event_rejects_unknown_status() -> None:
     with pytest.raises(ValidationError, match="status"):
         PublicRunEvent.model_validate(
