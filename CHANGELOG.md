@@ -43,6 +43,8 @@ state.
   the Run did not check or could not cover, in the Engine's order. Always present; `()` when nothing was left out or
   the Backend predates the field. The committed OpenAPI artifact and `docs/response-shapes.md` follow the Gateway
   contract.
+- Security: requires `mcp` 2.2 (`>=2.2.0,<2.3`; the `mcp` extra pins `mcp==2.2.0`), which fixes the advisories
+  GHSA-qx49-fqc8-xw99, GHSA-w4fh-qvv9-3v23, GHSA-5h93-6whr-6q8j, GHSA-rwrf-2pqf-9j8j and GHSA-84m7-p3x7-pcfv.
 
 ## 1.2.4 (2026-11-21)
 
