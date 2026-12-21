@@ -6,8 +6,20 @@ The project follows semantic versioning once public releases begin. Prerelease
 versions may change while the Public API contract is still in release-candidate
 state.
 
-## Unreleased
+## 1.3.0 (2026-12-21)
 
+- Breaking: `runs.run()` (sync and async) accepts a Run in one call. It sends a single `POST /v1/runs` with the
+  `AcceptRunRequest` body (`task`, `artifact`, `profile`, optional `reference_file`, `learning_context`, `standards`,
+  `predecessor_run_id`) and ONE idempotency key, sent unchanged as `Idempotency-Key`. The two-step flow (`POST
+  /v1/runs/prepare`, then `POST /v1/runs` with `proposal_id`/`proposal_hash`) is gone: the Product API now answers the
+  second step with 422, so `run()` of 1.2.x no longer works against it. The return type is unchanged
+  (`PublicRunResponse`, the queued Run); `wait` is still sent as `Prefer` and validated by the API, which answers the
+  queued Run at once.
+- Breaking: `runs.create()` and `runs.prepare()` (sync and async) are removed, and so is the model
+  `CreateRunRequest`. A proposal can no longer be started; use `runs.run()`. The `:prepare` / `:create` key suffixes
+  are gone, so a key saved for a Run started with 1.2.x is a different identity now; start a deliberate new
+  evaluation with a new key.
+- New: `AcceptRunRequest` (request model of the one-call form, also exported from `zenture._contract`).
 - Breaking (follows Backend main 08a38a9c through the Gateway contract): `PublicRunResponse` no longer has `criteria`
   and `statements`; `PublicRunCriterion` and `PublicRunStatement` are removed. `PublicErrorCode.LEGAL_CONSENT_REQUIRED`
   is removed (terms acceptance never blocks a Run; see `legal_notice`).

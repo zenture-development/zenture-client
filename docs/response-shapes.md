@@ -31,8 +31,8 @@ Run in `.run`, while REST `runs.get()` returns it directly.
 | `PUT` | `/v1/run-artifacts/uploads/{upload_id}` | `202` | `client.runs.attach_artifact(...)` | `PublicUploadAcceptedResponse` |
 | `GET` | `/v1/run-artifacts/{artifact_id}` | `200` | `httpx` direct call | `PublicArtifactStatusResponse` |
 | `GET` | `/v1/runs` | `200` | `client.runs.list(...)` | `PublicRunCollectionResponse` |
-| `POST` | `/v1/runs` | `200, 202` | `client.runs.create(...)`, `client.runs.run(...)` | `PublicRunResponse` |
-| `POST` | `/v1/runs/prepare` | `200` | `client.runs.prepare(...)` | `PrepareRunResponse` |
+| `POST` | `/v1/runs` | `200, 202` | `client.runs.run(...)` | `PublicRunResponse` |
+| `POST` | `/v1/runs/prepare` | `200` | none (legacy route; the client no longer calls it) | `PrepareRunResponse` |
 | `GET` | `/v1/runs/{run_id}` | `200` | `client.runs.get(...)` | `PublicRunResponse` |
 | `POST` | `/v1/runs/{run_id}/cancel` | `200` | `client.runs.cancel(...)` | `PublicRunResponse` |
 | `GET` | `/v1/runs/{run_id}/events` | `200` | `client.runs.list_events(...)` | `PublicRunEventsResponse` |
@@ -319,7 +319,7 @@ Schema: `PublicRunCollectionResponse`
 
 ### `POST /v1/runs`
 
-Client surface: `client.runs.create(...)`, `client.runs.run(...)`
+Client surface: `client.runs.run(...)` (one call; the API answers `202` with the queued Run)
 
 Client model: `PublicRunResponse`
 
@@ -504,7 +504,7 @@ Schema: `PublicRunResponse`
 
 ### `POST /v1/runs/prepare`
 
-Client surface: `client.runs.prepare(...)`
+Client surface: none (legacy route, kept by the API until a later cleanup release; use `client.runs.run(...)`)
 
 Client model: `PrepareRunResponse`
 

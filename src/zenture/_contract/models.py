@@ -620,24 +620,6 @@ class PrepareKnowledgeRunRequest(_RunRequestModel):
         return RunProfile(value) if isinstance(value, str) else value
 
 
-class CreateRunRequest(_RunRequestModel):
-    proposal_id: UUID
-    proposal_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
-    predecessor_run_id: str | None = Field(
-        default=None,
-        pattern=r"^run_[A-Za-z0-9_-]{3,128}$",
-        max_length=132,
-        description="Optional public reference of one of your finished Runs that this Run follows.",
-    )
-
-    @field_validator("proposal_id", mode="before")
-    @classmethod
-    def _proposal_id(cls, value: object) -> object:
-        if isinstance(value, UUID):
-            return value
-        return UUID(str(value))
-
-
 class AcceptRunRequest(PrepareKnowledgeRunRequest):
     """One-call form of the Run request: Prepare fields plus an optional predecessor."""
 

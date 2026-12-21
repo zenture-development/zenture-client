@@ -30,9 +30,8 @@ acceptance decision, findings and coverage. See the [Run guide](run-guide.md)
 for complete payloads, methods, return shapes and recovery. It also explains
 when to use the evaluation-specific API below.
 
-- `prepare(...)` inspects a proposal; `create(...)` starts that proposal.
-- `run(...)` prepares and starts; it does not poll to completion. `prepare(...)`, `run(...)`
-  and the MCP `run` take an optional `reference_file` (an `art_...` reference) for a source
+- `run(...)` accepts the Run in one call (`POST /v1/runs`, answered queued); it does not poll to
+  completion. `run(...)` and the MCP `run` take an optional `reference_file` (an `art_...` reference) for a source
   check of an inline text answer against an uploaded file.
 - `get_standards()`, `define_standard(...)` and `edit_standard(...)` (on the client, not under `runs`) read, add and
   change your own standards; see the [Run guide](run-guide.md#standards-rules-every-run-checks).

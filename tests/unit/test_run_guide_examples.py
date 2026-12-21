@@ -65,27 +65,9 @@ def test_rest_example_starts_once_waits_and_reads_full_result() -> None:
 
     def respond(request: httpx.Request) -> httpx.Response:
         requests.append(request)
-        if request.url.path.endswith("/prepare"):
-            return httpx.Response(
-                200,
-                json={
-                    "proposal_id": "33333333-3333-4333-8333-333333333333",
-                    "proposal_version": 1,
-                    "expires_at": "2026-10-07T10:00:00Z",
-                    "inferred_work_type": "answer",
-                    "task_contract_summary": {
-                        "work_type": "answer",
-                        "summary_ref": "snapshot:guide",
-                        "requirement_count": 1,
-                    },
-                    "expected_duration_seconds": 30,
-                    "start_admissible": True,
-                    "proposal_hash": "a" * 64,
-                },
-            )
-        return httpx.Response(
-            200, json=run_payload("queued" if request.method == "POST" else "completed")
-        )
+        if request.method == "POST":
+            return httpx.Response(202, json=run_payload("queued"))
+        return httpx.Response(200, json=run_payload("completed"))
 
     with ZentureClient(
         api_key="zt_" + "live_" + "00000000000000000000000000000000",
@@ -99,9 +81,8 @@ def test_rest_example_starts_once_waits_and_reads_full_result() -> None:
     assert result.findings[0].proven is True
     assert result.billing is not None
     assert result.billing.status == "pending"
-    assert [r.url.path for r in requests if r.method == "POST"] == ["/v1/runs/prepare", "/v1/runs"]
-    assert requests[0].headers["Idempotency-Key"] == "review_123:prepare"
-    assert requests[1].headers["Idempotency-Key"] == "review_123:create"
+    assert [r.url.path for r in requests if r.method == "POST"] == ["/v1/runs"]
+    assert requests[0].headers["Idempotency-Key"] == "review_123"
     assert requests[-1].url.params["view"] == "full"
 
 
@@ -220,27 +201,9 @@ def test_readme_rest_quickstart_runs_against_the_public_client(
 
     def respond(request: httpx.Request) -> httpx.Response:
         requests.append(request)
-        if request.url.path.endswith("/prepare"):
-            return httpx.Response(
-                200,
-                json={
-                    "proposal_id": "33333333-3333-4333-8333-333333333333",
-                    "proposal_version": 1,
-                    "expires_at": "2026-10-07T10:00:00Z",
-                    "inferred_work_type": "answer",
-                    "task_contract_summary": {
-                        "work_type": "answer",
-                        "summary_ref": "snapshot:guide",
-                        "requirement_count": 1,
-                    },
-                    "expected_duration_seconds": 30,
-                    "start_admissible": True,
-                    "proposal_hash": "a" * 64,
-                },
-            )
-        return httpx.Response(
-            200, json=run_payload("queued" if request.method == "POST" else "completed")
-        )
+        if request.method == "POST":
+            return httpx.Response(202, json=run_payload("queued"))
+        return httpx.Response(200, json=run_payload("completed"))
 
     monkeypatch.setenv("ZENTURE_API_KEY", "zt_" + "live_" + "0" * 32)
     original = ZentureClient.from_env
@@ -251,10 +214,7 @@ def test_readme_rest_quickstart_runs_against_the_public_client(
     monkeypatch.setattr(ZentureClient, "from_env", classmethod(from_env_with_mock_transport))
     exec(compile(_readme_quickstart_blocks()[0], "README-rest", "exec"), {})
     assert "completed revise" in capsys.readouterr().out
-    assert [r.method + r.url.path for r in requests if r.method == "POST"] == [
-        "POST/v1/runs/prepare",
-        "POST/v1/runs",
-    ]
+    assert [r.method + r.url.path for r in requests if r.method == "POST"] == ["POST/v1/runs"]
     assert requests[-1].url.params["view"] == "full"
 
 
@@ -318,7 +278,7 @@ def test_readme_file_run_and_source_check_retry_until_the_file_is_ready(
                     "next_step": "start_run",
                 },
             )
-        if path == "/v1/runs/prepare":
+        if path == "/v1/runs":
             if not_ready["left"]:
                 not_ready["left"] -= 1
                 return httpx.Response(
@@ -333,23 +293,7 @@ def test_readme_file_run_and_source_check_retry_until_the_file_is_ready(
                     },
                 )
             run_bodies.append(request.read())
-            return httpx.Response(
-                200,
-                json={
-                    "proposal_id": "33333333-3333-4333-8333-333333333333",
-                    "proposal_version": 1,
-                    "expires_at": "2026-10-07T10:00:00Z",
-                    "inferred_work_type": "answer",
-                    "task_contract_summary": {
-                        "work_type": "answer",
-                        "summary_ref": "snapshot:guide",
-                        "requirement_count": 1,
-                    },
-                    "expected_duration_seconds": 30,
-                    "start_admissible": True,
-                    "proposal_hash": "a" * 64,
-                },
-            )
+            return httpx.Response(202, json=run_payload("queued"))
         return httpx.Response(200, json=run_payload("queued"))
 
     monkeypatch.setenv("ZENTURE_API_KEY", "zt_" + "live_" + "0" * 32)
