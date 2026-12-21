@@ -20,6 +20,7 @@ from zenture.errors import (
     ZenturePollingStoppedError,
     ZentureResponseError,
     ZentureTransportError,
+    _error_for_code,  # pyright: ignore[reportPrivateUsage]
 )
 
 if TYPE_CHECKING:
@@ -67,7 +68,11 @@ def parse_sse_events(
                     payload = json.loads("\n".join(data))
                 except (TypeError, ValueError):
                     raise ValueError("public Run event stream contained invalid JSON") from None
-                yield _parse_stream_message(payload, event_type, expected_run_id=expected_run_id)
+                message = _parse_stream_message(
+                    payload, event_type, expected_run_id=expected_run_id
+                )
+                if message is not None:
+                    yield message
                 data.clear()
                 event_type = ""
             event_bytes = 0
@@ -81,9 +86,17 @@ def parse_sse_events(
             data.append(line[5:].lstrip())
 
 
+def stream_error_to_exception(message: PublicRunStreamError) -> ZentureAPIError:
+    """The typed API error for a non-retryable stream error (the stream itself answered 200)."""
+
+    return _error_for_code(error_code=message.code, message=message.message, status_code=200)
+
+
 def _parse_stream_message(
     payload: object, event_type: str, *, expected_run_id: str
-) -> PublicRunStreamMessage:
+) -> PublicRunStreamMessage | None:
+    """Parse one stream record; None for a type this SDK does not know (forward compatible)."""
+
     if not isinstance(payload, dict):
         raise ValueError("public Run event payload must be an object")
     mapping = cast("dict[str, object]", payload)
@@ -95,7 +108,7 @@ def _parse_stream_message(
     elif message_type == "run.error":
         message = PublicRunStreamError.model_validate(mapping)
     else:
-        raise ValueError("public Run event type is unsupported")
+        return None
     if message.run_id != expected_run_id:
         raise ValueError("public Run event run_id did not match the requested Run")
     return message
@@ -118,7 +131,11 @@ async def parse_sse_events_async(
                     payload = json.loads("\n".join(data))
                 except (TypeError, ValueError):
                     raise ValueError("public Run event stream contained invalid JSON") from None
-                yield _parse_stream_message(payload, event_type, expected_run_id=expected_run_id)
+                message = _parse_stream_message(
+                    payload, event_type, expected_run_id=expected_run_id
+                )
+                if message is not None:
+                    yield message
                 data.clear()
                 event_type = ""
             event_bytes = 0

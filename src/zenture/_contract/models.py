@@ -760,6 +760,16 @@ class ListRunsResponse(_RunResponseModel):
         return _coerce_tuple(value)
 
 
+class PublicRunProgress(_RunResponseModel):
+    """Analyze progress of a Run: `done` of `total` parts are finished."""
+
+    done: int = Field(ge=0)
+    total: int = Field(ge=0)
+
+
+_RUN_STEPS = ("comprehend", "analyze", "conclude")
+
+
 class PublicRunEvent(_RunResponseModel):
     type: Literal["run.event"]
     event_id: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9._:-]+$")
@@ -778,13 +788,28 @@ class PublicRunEvent(_RunResponseModel):
         "budget_exhausted",
     ]
     message_key: str = Field(min_length=1, max_length=128, pattern=r"^[a-z][a-z0-9_.-]{0,127}$")
+    step: Literal["comprehend", "analyze", "conclude"] | None = None
     progress_percent: int | None = Field(default=None, ge=0, le=100)
+    progress: PublicRunProgress | None = None
     jobs_ahead: int | None = Field(default=None, ge=0, le=50)
     estimated_start_seconds: dict[str, int] | None = None
     estimated_completion_seconds: dict[str, int] | None = None
     terminal_refs: tuple[str, ...] = Field(default_factory=tuple, max_length=8)
     event_cursor: str = Field(min_length=1, max_length=512, pattern=RUN_CURSOR_PATTERN.pattern)
     summary: PublicRunResponse | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _step_from_message_key(cls, data: object) -> object:
+        # The server names the step only in message_key ("run.step.<layer>"); an unknown layer stays None.
+        if not isinstance(data, dict):
+            return data
+        mapping = cast("dict[str, object]", data)
+        key = mapping.get("message_key")
+        if "step" in mapping or not isinstance(key, str) or not key.startswith("run.step."):
+            return mapping
+        layer = key.removeprefix("run.step.")
+        return {**mapping, "step": layer} if layer in _RUN_STEPS else mapping
 
     @field_validator("event_cursor", mode="before")
     @classmethod

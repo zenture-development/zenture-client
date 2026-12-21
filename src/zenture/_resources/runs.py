@@ -31,6 +31,7 @@ from zenture._resources._run_wait import (
     is_stream_read_timeout,
     is_terminal_stream_message,
     parse_sse_events,
+    stream_error_to_exception,
 )
 from zenture._resources._run_wait_reopen import (
     StreamWindow,
@@ -146,6 +147,9 @@ class RunEventStreamState:
             self.cursor = message.event_cursor
             return True, self.cursor != previous_cursor
 
+        # Heartbeats dedupe by id; a stream error is never deduped (the Backend reuses its id per Run).
+        if isinstance(message, PublicRunStreamError):
+            return True, False
         if message.event_id in self.seen_event_ids:
             return False, False
         self._remember_event_id(message.event_id)
@@ -536,7 +540,9 @@ class RunsResource:
         that stops local listening, never the Run itself.
 
         Yields PublicRunStreamMessage variants; inspect each variant before reading
-        its fields. Terminal events end the iterator. Stop/timeout raise
+        its fields. A non-retryable run.error is yielded, then raised as ZentureAPIError;
+        unknown event types are skipped; wait() keeps polling instead of raising.
+        Terminal events end the iterator. Stop/timeout raise
         ZenturePollingStoppedError/ZenturePollingTimeoutError; malformed streams
         raise ZentureResponseError. See docs/run-guide.md for replay versus streaming.
         """
@@ -560,6 +566,7 @@ class RunsResource:
                 headers["Last-Event-ID"] = state.cursor
             progressed = False
             checkpoint = False
+            failure: ZentureAPIError | None = None
             try:
                 stream_timeout = _sync_stream_timeout(run_id=run_id, deadline=deadline, stop=stop)
                 with self._transport.stream(
@@ -574,6 +581,9 @@ class RunsResource:
                         if not emit:
                             continue
                         yield message
+                        if isinstance(message, PublicRunStreamError) and not message.retryable:
+                            failure = stream_error_to_exception(message)
+                            break
                         if is_terminal_stream_message(message):
                             return
                         _raise_if_stream_stopped(run_id=run_id, deadline=deadline, stop=stop)
@@ -587,15 +597,17 @@ class RunsResource:
                             checkpoint = True
                             break
                         if isinstance(message, PublicRunStreamError):
-                            if message.retryable:
-                                break
-                            return
+                            break
             except (ZentureAPIError, ZentureTransportError) as exc:
                 if not is_retryable_stream_error(exc):
                     raise
                 checkpoint = is_stream_read_timeout(exc) and (
                     deadline is not None or callable(stop)
                 )
+
+            # Raised outside the try: a stream error code is not a retryable open error.
+            if failure is not None:
+                raise failure
 
             _raise_if_stream_stopped(run_id=run_id, deadline=deadline, stop=stop)
             state.finish_stream(progressed=progressed, checkpoint=checkpoint)

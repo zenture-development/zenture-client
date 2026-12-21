@@ -92,7 +92,7 @@ See [REST idempotency](idempotency.md) for automatic transport retry rules.
 | `runs.get(run_id, view="summary")` | `summary` for progress; `full` requests result content | `PublicRunResponse` directly |
 | `runs.wait(run_id, timeout=None, initial_interval=1.0, max_interval=8.0, stop=None)` | Finite wait: wakes on the terminal event of the Run event stream, then reads the Run once more; bounded polling (1, 2, 4, 8 s) is the fallback when the stream is unavailable or drops, with a status read at least every interval. Explicit timeout is seconds. Default is 120 seconds. `stop` stops local waiting | Terminal summary, including failure states |
 | `runs.list_events(run_id, cursor=None, limit=50)` | One replay page, limit 1-50 | `events`, `has_more`, `next_cursor` |
-| `runs.iter_events(run_id, last_event_id=None, timeout=None, initial_interval=1.0, max_interval=8.0, stop=None)` | SSE with reconnection; `last_event_id` takes a saved **event_cursor**. Set timeout for bounded listening. `stop` is a synchronous predicate | Typed events, heartbeats and stream-error variants |
+| `runs.iter_events(run_id, last_event_id=None, timeout=None, initial_interval=1.0, max_interval=8.0, stop=None)` | SSE with reconnection; `last_event_id` takes a saved **event_cursor**. Set timeout for bounded listening. `stop` is a synchronous predicate | Typed events, heartbeats and stream-error variants. A non-retryable `run.error` is yielded, then raised as `ZentureAPIError`; unknown event types are skipped; `wait()` keeps polling instead of raising |
 | `runs.cancel(run_id, idempotency_key=...)` | Explicit user stop request only | Current Run; cancellation can be pending |
 | `runs.record_outcome(run_id, outcome=..., idempotency_key=..., finding_adjudications=None, edited_artifact_ref=None)` | Explicit feedback; fields below | Updated Run, original decision preserved |
 | `get_standards()`, `define_standard(text=..., strength=..., idempotency_key=...)`, `edit_standard(standard_id, expected_version=..., idempotency_key=...)` (on the client, not under `runs`) | Read, add and change your own standards; see [Standards](#standards-rules-every-run-checks). Reads need scope `evaluation:read` (30 per minute), writes `evaluation:run` and a saved key (1 per minute) | `AgentStandards` / `AgentStandard` |
@@ -164,6 +164,34 @@ List/replay methods return one page. Request the next only when needed. An
 empty page is not proof that a lost start never happened. Clarify ambiguous
 matches rather than creating replacement work. Event replay describes progress;
 get the full Run projection for the authoritative available evaluation result.
+
+## Follow a Run's progress
+
+`runs.iter_events()` streams a Run's status live: `run.status.queued`, then the three steps
+`comprehend` (10 %), `analyze` (10-90 %, with `progress.done` of `progress.total`) and `conclude`
+(95 %), then `run.status.completed` (the iterator ends there). Each `PublicRunEvent` carries `step`
+(`"comprehend"`, `"analyze"`, `"conclude"` or `None` for a status event), `progress_percent` and,
+during `analyze`, `progress`. Heartbeats are `PublicRunHeartbeat`. An event type this SDK does not
+know is skipped. A `run.error` the server marks as not retryable is yielded, then raised as
+`ZentureAPIError` (its `error_code` is the stream error `code`); a retryable one reconnects. For
+an error delivered inside the open stream, `status_code` is the HTTP status of the stream response
+(200), not of the failure: `error_code` and `retryable` are the signal, and `str()` reads
+`stream error <code>: <message>`.
+
+```python
+from zenture.types import PublicRunEvent
+
+run_id = client.runs.run(task=..., artifact=..., idempotency_key=...).run_id
+for event in client.runs.iter_events(run_id, timeout=300):
+    if isinstance(event, PublicRunEvent) and event.step == "analyze" and event.progress:
+        print(f"analyze {event.progress.done}/{event.progress.total} ({event.progress_percent} %)")
+    elif isinstance(event, PublicRunEvent):
+        print(event.step or event.status)
+run = client.runs.get(run_id)  # the authoritative result
+```
+
+Async: `async for event in client.runs.iter_events(run_id, timeout=300):` with the same body.
+`runs.wait()` needs none of this; it returns the terminal Run.
 
 ## Artifact metadata and feedback payloads
 
