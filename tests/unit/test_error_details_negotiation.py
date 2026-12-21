@@ -18,7 +18,6 @@ from zenture.errors import ZentureValidationError
 KEY = f"zt_live_{UUID(int=0).hex}"
 PATHS = [
     "/runs",
-    "/runs/prepare",
     "/runs/run_abc",
     "/runs/run_abc/outcome",
     "/runs/run_abc/cancel",
@@ -115,13 +114,11 @@ def test_requested_errors_preserve_old_valid_and_malformed_details(
         if asynchronous:
             async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
                 await AsyncTransport(config=config, client=client).request_json(
-                    "POST", "/runs/prepare", json={}
+                    "POST", "/runs", json={}
                 )
         else:
             with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-                SyncTransport(config=config, client=client).request_json(
-                    "POST", "/runs/prepare", json={}
-                )
+                SyncTransport(config=config, client=client).request_json("POST", "/runs", json={})
 
     with pytest.raises(ZentureValidationError) as caught:
         asyncio.run(invoke())

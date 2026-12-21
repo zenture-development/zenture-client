@@ -42,7 +42,7 @@ with `retry_after_seconds`.
 ## Installation
 
 ```bash
-python -m pip install --upgrade zenture==1.2.4
+python -m pip install --upgrade zenture==1.3.0
 ```
 
 Supported Python: CPython 3.11, 3.12, 3.13, and 3.14; there is no upper version cap.
@@ -60,7 +60,7 @@ and save an idempotency key for the Run **before** you start it.
 from zenture import ZentureClient
 
 with ZentureClient.from_env() as client:
-    run = client.runs.run(  # prepares and starts; does not wait
+    run = client.runs.run(  # one call, answered queued; does not wait
         task="Check that the answer names exactly two colours.",
         artifact={"type": "text", "value": "Blue and green."},
         idempotency_key="review-case-123",  # your saved identity of this one review
@@ -217,9 +217,8 @@ A terminal Run reports which standards shaped the verdict in `standards` (`stand
 
 | Operation | REST (`client.runs`) | MCP (`McpClient` / `AsyncMcpClient`) |
 |---|---|---|
-| Prepare without starting | `prepare(...)` | included in `run(...)` |
-| Start | `run(...)`, or `create(...)` from a prepared proposal | `run(...)` |
-| Follow-up to an earlier Run | `predecessor_run_id=` on `run`/`create` | raw tool only; the Python wrapper has no such parameter yet |
+| Start (one call) | `run(...)` | `run(...)` |
+| Follow-up to an earlier Run | `predecessor_run_id=` on `run` | raw tool only; the Python wrapper has no such parameter yet |
 | Wait (finite) | `wait(run_id, timeout=...)` | `wait_run(run_id, timeout)` |
 | Read | `get(run_id, view="summary" or "full")` | `get_run(run_id, view=...)`, result in `.run` |
 | List your Runs | `list(status=..., decision=..., limit=..., cursor=...)` | `list_runs(...)` |

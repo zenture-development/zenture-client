@@ -21,16 +21,17 @@ on a POSIX shell:
 ```bash
 python3 -m venv .venv-zenture
 .venv-zenture/bin/python -m pip uninstall -y zenture-sdk
-.venv-zenture/bin/python -m pip install --upgrade zenture==1.2.4
+.venv-zenture/bin/python -m pip install --upgrade zenture==1.3.0
 ```
 
 For an existing virtual environment containing `zenture-sdk`, skip creation
 and substitute its Python executable in both commands. On Windows, the
 executable inside the environment is `Scripts/python.exe` instead of
 `bin/python`. The `--upgrade` flag also updates an existing canonical
-`zenture` installation, including 1.1.0, 1.2.0, 1.2.1, 1.2.2 or 1.2.3, to 1.2.4. If you come from a canonical
+`zenture` installation, including 1.1.0, 1.2.0, 1.2.1, 1.2.2, 1.2.3 or 1.2.4, to 1.3.0. If you come from a canonical
 1.1.x release, read [Upgrading to 1.2.0](#upgrading-to-120) first; 1.2.1 adds standards and
-learning fields and breaks nothing ([Upgrading to 1.2.1](#upgrading-to-121)).
+learning fields and breaks nothing ([Upgrading to 1.2.1](#upgrading-to-121)). Read
+[Upgrading to 1.3.0](#upgrading-to-130) before using `runs.run()` against the current API.
 
 Update your application imports and class references together:
 
@@ -45,6 +46,16 @@ remains noninteractive; MCP login does not read that token. MCP uses separate
 account OAuth credentials and explicit login; ordinary client calls never
 start login. See [authentication](./authentication.md) and
 [hosted MCP clients](./mcp-client.md) for those public interfaces.
+
+## Upgrading to 1.3.0
+
+- `runs.run()` is one call: a single `POST /v1/runs` with one idempotency key (no `:prepare` / `:create` suffix). Its
+  signature and return type (`PublicRunResponse`, queued) are unchanged, so most code needs no change. 1.2.x `run()`
+  fails against the current API (the second step answers 422); upgrade.
+- `runs.prepare()`, `runs.create()` (sync and async) and the model `CreateRunRequest` are removed. Replace
+  `prepare` + `create` by one `runs.run(...)`; pass `predecessor_run_id` to `run()` as before.
+- A key saved for a Run started with 1.2.x was sent with a suffix; the same key now identifies a different request.
+  Recover a 1.2.x Run by its `run_id` (`runs.get`), not by replaying the key.
 
 ## Upgrading to 1.2.4
 
@@ -136,7 +147,7 @@ same request again. New closed errors you may want to handle:
 `ZentureArtifactExtractFailedError`, `ZentureArtifactNotFoundError`,
 `ZentureArtifactQuotaExceededError` and `ZentureLengthRequiredError`.
 
-New in 1.2.0: source checks. `runs.prepare(...)`, `runs.run(...)` and the MCP `run` take an
+New in 1.2.0: source checks. `runs.run(...)` and the MCP `run` take an
 optional `reference_file` (an `art_...` reference from an upload). The inline text answer
 is then checked against that file. Since 1.2.2 the Run read carries no `reference_file_attached`;
 file text appears only in a finding's `evidence.excerpt`, flagged `untrusted_file_text`, and `location` is a plain

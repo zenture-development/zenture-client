@@ -683,7 +683,7 @@ def test_upload_put_answers_are_raised_once_with_the_servers_retryable_flag(
     client.close()
 
 
-def test_prepare_retries_a_transient_artifact_unavailable_503_then_raises_the_typed_error() -> None:
+def test_run_retries_a_transient_artifact_unavailable_503_then_raises_the_typed_error() -> None:
     calls: list[str] = []
     keys: list[str | None] = []
     envelope = {
@@ -705,10 +705,10 @@ def test_prepare_retries_a_transient_artifact_unavailable_503_then_raises_the_ty
     )
 
     with pytest.raises(ZentureArtifactUnavailableError) as caught:
-        client.runs.prepare(
+        client.runs.run(
             task="Review this file.",
             artifact={"type": "zenture_ref", "value": "art_abcdefgh"},
-            idempotency_key="prep-1",
+            idempotency_key="run-1",
         )
 
     assert len(calls) == 3  # the first call and two retries, then the typed error
