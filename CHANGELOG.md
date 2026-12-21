@@ -36,7 +36,7 @@ state.
   `done` and `total`, sent during `analyze`). An event type the SDK does not know is skipped by `iter_events()` and
   `wait()` (before: `wait()` dropped the stream for polling). `iter_events()` yields a `run.error` that is not
   retryable and then raises the typed `ZentureAPIError` (before: the iterator ended silently); retryable errors still
-  reconnect. For such an in-stream error `status_code` is the HTTP status of the stream response (200); use
+  reconnect. For such an in-stream error `ZentureAPIError.in_stream` is True and `status_code` is the HTTP status of the stream response (200); use
   `error_code` and `retryable`; `str()` reads `stream error <code>: <message>`. See [run guide](docs/run-guide.md#follow-a-runs-progress).
 
 - `PublicRunResponse` gains `limitations`: a tuple of `PublicRunLimitation` (`limitation_ref`, `summary`) stating what
