@@ -165,6 +165,28 @@ empty page is not proof that a lost start never happened. Clarify ambiguous
 matches rather than creating replacement work. Event replay describes progress;
 get the full Run projection for the authoritative available evaluation result.
 
+## Follow a Run's progress
+
+`runs.iter_events()` streams a Run's status live: `run.status.queued`, then the three steps
+`comprehend` (10 %), `analyze` (10-90 %, with `progress.done` of `progress.total`) and `conclude`
+(95 %), then `run.status.completed` (the iterator ends there). Each `PublicRunEvent` carries `step`
+(`"comprehend"`, `"analyze"`, `"conclude"` or `None` for a status event), `progress_percent` and,
+during `analyze`, `progress`. Heartbeats are `PublicRunHeartbeat`. An event type this SDK does not
+know is skipped. A `run.error` the server marks as not retryable is yielded, then raised as
+`ZentureAPIError` (its `error_code` is the stream error `code`); a retryable one reconnects.
+
+```python
+for event in client.runs.iter_events(run_id, timeout=300):
+    if isinstance(event, PublicRunEvent) and event.step == "analyze" and event.progress:
+        print(f"analyze {event.progress.done}/{event.progress.total} ({event.progress_percent} %)")
+    elif isinstance(event, PublicRunEvent):
+        print(event.step or event.status)
+run = client.runs.get(run_id)  # the authoritative result
+```
+
+Async: `async for event in client.runs.iter_events(run_id, timeout=300):` with the same body.
+`runs.wait()` needs none of this; it returns the terminal Run.
+
 ## Artifact metadata and feedback payloads
 
 File metadata must describe actual selected bytes: `file_name` is 1-255

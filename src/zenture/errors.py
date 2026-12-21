@@ -262,6 +262,15 @@ _ERROR_TYPES: dict[str, type[ZentureAPIError]] = {
 }
 
 
+def error_for_code(*, error_code: str, message: str, status_code: int) -> ZentureAPIError:
+    """Build the typed, non-retryable API error for an error code (used for in-stream errors)."""
+
+    error_type = _ERROR_TYPES.get(error_code, ZentureAPIError)
+    return error_type(
+        message=message, error_code=error_code, status_code=status_code, retryable=False
+    )
+
+
 def error_from_response(
     *,
     status_code: int,

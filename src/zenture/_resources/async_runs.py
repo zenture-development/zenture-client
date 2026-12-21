@@ -22,7 +22,11 @@ from zenture._contract import (
 )
 from zenture._contract.run_references import validate_run_cursor
 from zenture._resources._artifact_upload import validated_upload_url
-from zenture._resources._run_wait import is_terminal_stream_message, parse_sse_events_async
+from zenture._resources._run_wait import (
+    is_terminal_stream_message,
+    parse_sse_events_async,
+    stream_error_to_exception,
+)
 from zenture._resources._run_wait_reopen import (
     StreamWindow,
     bounded_stream_retry_delay,
@@ -366,6 +370,7 @@ class AsyncRunsResource:
             if state.cursor is not None:
                 headers["Last-Event-ID"] = state.cursor
             progressed = False
+            failure: ZentureAPIError | None = None
             try:
                 stream_timeout = async_stream_timeout(run_id=run_id, deadline=deadline, stop=stop)
                 async with asyncio.timeout(stream_timeout):
@@ -383,6 +388,9 @@ class AsyncRunsResource:
                             if not emit:
                                 continue
                             yield message
+                            if isinstance(message, PublicRunStreamError) and not message.retryable:
+                                failure = stream_error_to_exception(message)
+                                break
                             if is_terminal_stream_message(message):
                                 return
                             if callable(stop) and stop():
@@ -390,9 +398,7 @@ class AsyncRunsResource:
                             if deadline is not None and time.monotonic() >= deadline:
                                 raise ZenturePollingTimeoutError(operation_id=run_id)
                             if isinstance(message, PublicRunStreamError):
-                                if message.retryable:
-                                    break
-                                return
+                                break
             except TimeoutError as exc:
                 if deadline is not None and time.monotonic() >= deadline:
                     raise ZenturePollingTimeoutError(operation_id=run_id) from exc
@@ -402,6 +408,9 @@ class AsyncRunsResource:
                 if not is_retryable_stream_error(exc):
                     raise
 
+            # Raised outside the try: a stream error code is not a retryable open error.
+            if failure is not None:
+                raise failure
             if callable(stop) and stop():
                 raise ZenturePollingStoppedError(operation_id=run_id)
             if deadline is not None and time.monotonic() >= deadline:
