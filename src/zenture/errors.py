@@ -129,7 +129,7 @@ class ZentureArtifactQuotaExceededError(ZentureAPIError):
 
 
 class ZentureArtifactUnavailableError(ZentureAPIError):
-    """Raised when Run prepare cannot read a file right now (503, retryable)."""
+    """Raised when starting a Run cannot read a file right now (503, retryable)."""
 
 
 class ZentureLengthRequiredError(ZentureAPIError):
