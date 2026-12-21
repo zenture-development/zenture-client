@@ -343,7 +343,9 @@ class AsyncRunsResource:
         that stops local listening, never the Run itself.
 
         Yields PublicRunStreamMessage variants; inspect each variant before reading
-        its fields. Terminal events end the iterator. Stop/timeout raise
+        its fields. A non-retryable run.error is yielded, then raised as ZentureAPIError;
+        unknown event types are skipped; wait() keeps polling instead of raising.
+        Terminal events end the iterator. Stop/timeout raise
         ZenturePollingStoppedError/ZenturePollingTimeoutError; malformed streams
         raise ZentureResponseError. See docs/run-guide.md for replay versus streaming.
 

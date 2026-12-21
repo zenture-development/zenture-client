@@ -32,9 +32,11 @@ class ZentureAPIError(ZentureError):
         retry_after_seconds: int | None = None,
         issues: tuple[ValidationIssue, ...] = (),
         retryable: bool = False,
+        in_stream: bool = False,
     ) -> None:
         self.message = redact_text(message)
         self.retryable = retryable
+        self.in_stream = in_stream
         self.error_code = error_code
         self.status_code = status_code
         self.request_id = request_id
@@ -44,7 +46,8 @@ class ZentureAPIError(ZentureError):
         super().__init__(self.message)
 
     def __str__(self) -> str:
-        details = f"{self.status_code} {self.error_code}: {self.message}"
+        prefix = "stream error" if self.in_stream else str(self.status_code)
+        details = f"{prefix} {self.error_code}: {self.message}"
         if self.request_id is not None:
             return f"{details} (request_id={self.request_id})"
         return details
@@ -262,12 +265,22 @@ _ERROR_TYPES: dict[str, type[ZentureAPIError]] = {
 }
 
 
-def error_for_code(*, error_code: str, message: str, status_code: int) -> ZentureAPIError:
-    """Build the typed, non-retryable API error for an error code (used for in-stream errors)."""
+def _error_for_code(  # pyright: ignore[reportUnusedFunction]
+    *, error_code: str, message: str, status_code: int
+) -> ZentureAPIError:
+    """Build the typed, non-retryable API error for an error delivered inside an open stream.
+
+    Contract: ``status_code`` is the HTTP status of the stream response (200), not of the
+    failure. ``error_code`` and ``retryable`` are the signal; ``str()`` reads "stream error ...".
+    """
 
     error_type = _ERROR_TYPES.get(error_code, ZentureAPIError)
     return error_type(
-        message=message, error_code=error_code, status_code=status_code, retryable=False
+        message=message,
+        error_code=error_code,
+        status_code=status_code,
+        retryable=False,
+        in_stream=True,
     )
 
 

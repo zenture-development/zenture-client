@@ -20,7 +20,7 @@ from zenture.errors import (
     ZenturePollingStoppedError,
     ZentureResponseError,
     ZentureTransportError,
-    error_for_code,
+    _error_for_code,  # pyright: ignore[reportPrivateUsage]
 )
 
 if TYPE_CHECKING:
@@ -89,7 +89,7 @@ def parse_sse_events(
 def stream_error_to_exception(message: PublicRunStreamError) -> ZentureAPIError:
     """The typed API error for a non-retryable stream error (the stream itself answered 200)."""
 
-    return error_for_code(error_code=message.code, message=message.message, status_code=200)
+    return _error_for_code(error_code=message.code, message=message.message, status_code=200)
 
 
 def _parse_stream_message(

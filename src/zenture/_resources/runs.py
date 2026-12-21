@@ -147,6 +147,9 @@ class RunEventStreamState:
             self.cursor = message.event_cursor
             return True, self.cursor != previous_cursor
 
+        # Heartbeats dedupe by id; a stream error is never deduped (the Backend reuses its id per Run).
+        if isinstance(message, PublicRunStreamError):
+            return True, False
         if message.event_id in self.seen_event_ids:
             return False, False
         self._remember_event_id(message.event_id)
@@ -537,7 +540,9 @@ class RunsResource:
         that stops local listening, never the Run itself.
 
         Yields PublicRunStreamMessage variants; inspect each variant before reading
-        its fields. Terminal events end the iterator. Stop/timeout raise
+        its fields. A non-retryable run.error is yielded, then raised as ZentureAPIError;
+        unknown event types are skipped; wait() keeps polling instead of raising.
+        Terminal events end the iterator. Stop/timeout raise
         ZenturePollingStoppedError/ZenturePollingTimeoutError; malformed streams
         raise ZentureResponseError. See docs/run-guide.md for replay versus streaming.
         """

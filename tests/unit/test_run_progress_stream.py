@@ -314,3 +314,107 @@ def test_sync_iter_events_reconnect_resumes_progress_from_the_cursor() -> None:
     assert _summary(messages) == EXPECTED_VISIBLE
     assert requests[1].headers["last-event-id"] == "cursor_003"
     client.close()
+
+
+@pytest.mark.asyncio
+async def test_async_iter_events_reconnect_resumes_progress_from_the_cursor() -> None:
+    handler, requests = _handler(
+        _sse(QUEUED, COMPREHEND, ANALYZE_1, _error(30, retryable=True, terminal=False)),
+        _sse(ANALYZE_2, ANALYZE_3, CONCLUDE, COMPLETED),
+    )
+    client = _async(handler)
+
+    messages = [
+        m async for m in client.runs.iter_events(RUN_ID, initial_interval=0.0, max_interval=0.0)
+    ]
+
+    assert _summary(messages) == EXPECTED_VISIBLE
+    assert requests[1].headers["last-event-id"] == "cursor_003"
+    await client.aclose()
+
+
+def test_sync_skipped_unknown_event_leaves_the_reconnect_cursor_at_the_last_known_event() -> None:
+    handler, requests = _handler(
+        _sse(QUEUED, ANALYZE_1, _unknown(9), _error(30, retryable=True, terminal=False)),
+        _sse(ANALYZE_2, ANALYZE_3, CONCLUDE, COMPLETED),
+    )
+    client = _sync(handler)
+
+    messages = list(client.runs.iter_events(RUN_ID, initial_interval=0.0, max_interval=0.0))
+
+    assert requests[1].headers["last-event-id"] == "cursor_003"
+    assert "run.future_kind" not in _keys(messages)
+    client.close()
+
+
+def test_sync_non_retryable_run_error_after_a_retryable_one_with_the_same_id_raises() -> None:
+    handler, requests = _handler(
+        _sse(QUEUED, _error(30, retryable=True, terminal=False)),
+        _sse(_error(30, retryable=False, terminal=True)),
+    )
+    client = _sync(handler)
+
+    with pytest.raises(ZentureAPIError) as caught:
+        list(client.runs.iter_events(RUN_ID, initial_interval=0.0, max_interval=0.0))
+
+    assert caught.value.error_code == "dependency_unavailable"
+    assert len(requests) == 2
+    client.close()
+
+
+@pytest.mark.asyncio
+async def test_async_non_retryable_run_error_after_a_retryable_with_the_same_id_raises() -> None:
+    handler, requests = _handler(
+        _sse(QUEUED, _error(30, retryable=True, terminal=False)),
+        _sse(_error(30, retryable=False, terminal=True)),
+    )
+    client = _async(handler)
+
+    with pytest.raises(ZentureAPIError) as caught:
+        async for _ in client.runs.iter_events(RUN_ID, initial_interval=0.0, max_interval=0.0):
+            pass
+
+    assert caught.value.error_code == "dependency_unavailable"
+    assert len(requests) == 2
+    await client.aclose()
+
+
+def test_in_stream_error_str_names_a_stream_error_not_an_http_status() -> None:
+    handler, _ = _handler(_sse(_error(30, retryable=False, terminal=True)))
+    client = _sync(handler)
+
+    with pytest.raises(ZentureAPIError) as caught:
+        list(client.runs.iter_events(RUN_ID, initial_interval=0.0, max_interval=0.0))
+
+    assert caught.value.status_code == 200
+    assert str(caught.value) == "stream error dependency_unavailable: the Run could not be followed"
+    client.close()
+
+
+@pytest.mark.parametrize(
+    ("status", "key", "extra", "step", "jobs_ahead"),
+    [
+        ("failed", "run.status.failed", {}, None, None),
+        ("cancelled", "run.status.cancelled", {}, None, None),
+        ("degraded", "run.status.degraded", {}, None, None),
+        ("queued", "run.status.queued", {"jobs_ahead": 3}, None, 3),
+        ("running", "run.step.future_layer", {}, None, None),
+    ],
+)
+def test_run_event_parses_other_statuses_and_an_unknown_step_layer(
+    status: str, key: str, extra: dict[str, object], step: str | None, jobs_ahead: int | None
+) -> None:
+    event = PublicRunEvent.model_validate(
+        {
+            "type": "run.event",
+            "event_id": "1768000000001-0",
+            "run_id": RUN_ID,
+            "sequence": 1768000000001,
+            "status": status,
+            "message_key": key,
+            "event_cursor": "cursor_001",
+            **extra,
+        }
+    )
+
+    assert (event.status, event.step, event.jobs_ahead) == (status, step, jobs_ahead)
