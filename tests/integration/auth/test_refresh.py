@@ -216,7 +216,7 @@ def _spawn(
     return subprocess.Popen(
         [sys.executable, str(WORKER), json.dumps(config)],
         stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
         text=True,
     )
 
@@ -233,8 +233,12 @@ def _outcomes(processes: list[subprocess.Popen[str]], *, timeout: float = 120) -
     deadline = time.monotonic() + timeout
     try:
         for process in processes:
-            out, _ = process.communicate(timeout=max(0.001, deadline - time.monotonic()))
-            assert process.returncode == 0, "refresh worker crashed"
+            out, err = process.communicate(timeout=max(0.001, deadline - time.monotonic()))
+            # Only the worker's own `crash: <ExceptionType>` line is shown, never other stderr.
+            crash = next(
+                (line for line in (err or "").splitlines() if line.startswith("crash: ")), ""
+            )
+            assert process.returncode == 0, f"refresh worker crashed {crash}".strip()
             outcome = out.strip()
             assert outcome in {"ok", "AuthorizationRequired", "AuthUnavailable"}, (
                 "refresh worker did not report a recognized outcome"
@@ -251,6 +255,45 @@ def test_worker_crash_or_missing_outcome_fails_the_harness(script: str) -> None:
 
     with pytest.raises(AssertionError, match="refresh worker"):
         _outcomes([process])
+
+
+def test_worker_crash_reports_the_exception_type_but_no_other_stderr() -> None:
+    script = (
+        "import sys; print('secret-token-value', file=sys.stderr);"
+        " print('crash: PermissionError', file=sys.stderr); raise SystemExit(1)"
+    )
+    process = subprocess.Popen(
+        [sys.executable, "-c", script], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+    )
+
+    with pytest.raises(AssertionError, match="crashed crash: PermissionError") as raised:
+        _outcomes([process])
+    assert "secret-token-value" not in str(raised.value)
+
+
+@pytest.mark.parametrize("operation", ["replace", "read_text", "unlink"])
+def test_file_store_waits_out_a_sharing_violation_from_another_process(
+    env: Environment, ready: FileStore, monkeypatch: pytest.MonkeyPatch, operation: str
+) -> None:
+    """Windows raises PermissionError while another process holds the file; POSIX never does."""
+    record = _record(env, ready)
+    real = getattr(Path, operation)
+    refusals = 3
+
+    def refuse_then_pass(self: Path, *args: Any, **kwargs: Any) -> Any:
+        nonlocal refusals
+        if refusals and self.name.startswith("record"):
+            refusals -= 1
+            raise PermissionError(13, "sharing violation")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, operation, refuse_then_pass)
+
+    ready.save(record)
+    assert _record(env, ready) == record
+    assert ready.delete(_identity(env))
+    assert _record(env, ready) is None
+    assert refusals == 0
 
 
 def test_worker_timeout_fails_the_harness_and_cleans_up_all_children() -> None:

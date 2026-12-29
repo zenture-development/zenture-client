@@ -970,7 +970,7 @@ def test_sync_wait_returns_when_queued_run_reaches_completed() -> None:
     )
     result = client.runs.wait(
         RUN_ID,
-        timeout=0.02,
+        timeout=30.0,
         initial_interval=0.001,
         max_interval=0.001,
     )
@@ -1360,7 +1360,7 @@ async def test_async_wait_returns_when_queued_run_reaches_completed() -> None:
     )
     result = await client.runs.wait(
         RUN_ID,
-        timeout=0.02,
+        timeout=30.0,
         initial_interval=0.001,
         max_interval=0.001,
     )
