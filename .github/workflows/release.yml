@@ -107,6 +107,7 @@ jobs:
           fi
 
           python scripts/check_release_tag.py "${GITHUB_REF_NAME}"
+          python scripts/changelog_section.py "${GITHUB_REF_NAME}" > /dev/null
 
       - name: Check public release safety
         run: python scripts/check_release_safety.py
@@ -167,3 +168,38 @@ jobs:
 
       - name: Publish package distributions
         uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
+
+  github-release:
+    name: GitHub release
+    needs: publish
+    if: github.event_name == 'workflow_dispatch' && inputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the release tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Create the GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+
+          if gh release view "${RELEASE_TAG}" > /dev/null 2>&1; then
+            echo "Release ${RELEASE_TAG} already exists; leaving it unchanged."
+            exit 0
+          fi
+
+          notes_file="$(mktemp)"
+          python scripts/changelog_section.py "${RELEASE_TAG}" > "${notes_file}"
+          gh release create "${RELEASE_TAG}" \
+            --verify-tag \
+            --latest \
+            --title "${RELEASE_TAG}" \
+            --notes-file "${notes_file}"
