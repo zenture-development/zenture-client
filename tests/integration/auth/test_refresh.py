@@ -271,7 +271,7 @@ def test_worker_crash_reports_the_exception_type_but_no_other_stderr() -> None:
     assert "secret-token-value" not in str(raised.value)
 
 
-@pytest.mark.parametrize("operation", ["replace", "read_text"])
+@pytest.mark.parametrize("operation", ["replace", "read_text", "unlink"])
 def test_file_store_waits_out_a_sharing_violation_from_another_process(
     env: Environment, ready: FileStore, monkeypatch: pytest.MonkeyPatch, operation: str
 ) -> None:
@@ -291,6 +291,8 @@ def test_file_store_waits_out_a_sharing_violation_from_another_process(
 
     ready.save(record)
     assert _record(env, ready) == record
+    assert ready.delete(_identity(env))
+    assert _record(env, ready) is None
     assert refusals == 0
 
 

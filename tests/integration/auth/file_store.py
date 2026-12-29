@@ -19,7 +19,7 @@ _T = TypeVar("_T")
 def _until_not_shared(operation: Callable[[], _T], *, seconds: float = 5.0) -> _T:
     """Run a file operation, waiting out a sharing violation held by another process.
 
-    Windows refuses to open or replace a file another process has open without
+    Windows refuses to open, replace or delete a file another process has open without
     delete sharing and raises ``PermissionError``; POSIX never does. A native
     record store serializes this inside the OS, so this double must as well.
     """
@@ -64,5 +64,5 @@ class FileStore:
 
     def delete(self, identity: RecordKey) -> bool:
         existed = self.path.exists()
-        self.path.unlink(missing_ok=True)
+        _until_not_shared(lambda: self.path.unlink(missing_ok=True))
         return existed
