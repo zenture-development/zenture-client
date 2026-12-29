@@ -3,12 +3,34 @@
 from __future__ import annotations
 
 import os
-from typing import TYPE_CHECKING
+import time
+from typing import TYPE_CHECKING, TypeVar
 
 from zenture._auth.store import RecordKey, StoredRecord, StoreError
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
+
+
+_T = TypeVar("_T")
+
+
+def _until_not_shared(operation: Callable[[], _T], *, seconds: float = 5.0) -> _T:
+    """Run a file operation, waiting out a sharing violation held by another process.
+
+    Windows refuses to open or replace a file another process has open without
+    delete sharing and raises ``PermissionError``; POSIX never does. A native
+    record store serializes this inside the OS, so this double must as well.
+    """
+    deadline = time.monotonic() + seconds
+    while True:
+        try:
+            return operation()
+        except PermissionError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.005)
 
 
 class FileStore:
@@ -27,7 +49,7 @@ class FileStore:
 
     def load(self, identity: RecordKey) -> StoredRecord | None:
         try:
-            raw = self.path.read_text(encoding="utf-8")
+            raw = _until_not_shared(lambda: self.path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             return None
         return StoredRecord.from_json(raw, identity)
@@ -38,7 +60,7 @@ class FileStore:
             raise StoreError
         temporary = self.path.with_suffix(f".{os.getpid()}.tmp")
         temporary.write_text(record.to_json(), encoding="utf-8")
-        temporary.replace(self.path)
+        _until_not_shared(lambda: temporary.replace(self.path))
 
     def delete(self, identity: RecordKey) -> bool:
         existed = self.path.exists()

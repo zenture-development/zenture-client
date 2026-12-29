@@ -68,6 +68,10 @@ def main() -> None:
         core.refresh()
     except AuthError as exc:
         print(type(exc).__name__, flush=True)
+    except Exception as exc:
+        # Type name only: the message of an unexpected error may carry a path or a token.
+        print(f"crash: {type(exc).__name__}", file=sys.stderr, flush=True)
+        raise SystemExit(1) from None
     else:
         print("ok", flush=True)
 
